@@ -200,6 +200,10 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
+      # Keeps the repository publishable: no private paths tracked, no personal data in files.
+      - name: Pre-publication check (private paths, phone, personal email)
+        run: node scripts/prepublish-check.ts
+
       - name: Dependency audit (production high/critical)
         run: pnpm audit --prod --audit-level=high
 
