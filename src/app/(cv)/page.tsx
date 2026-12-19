@@ -24,10 +24,8 @@ export default function HomePage() {
         Skip to content
       </a>
       <main id="main" className="mx-auto w-full max-w-[1120px] px-5 pt-6 md:px-8 xl:px-16">
-        <div className="max-w-[68ch]">
-          <DocMeta rev={rev} availability={view.availability} />
-          <SummaryView view={view} />
-        </div>
+        <DocMeta rev={rev} availability={view.availability} />
+        <SummaryView view={view} />
       </main>
     </>
   );

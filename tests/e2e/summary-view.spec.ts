@@ -68,8 +68,9 @@ test.describe("summary view (US-02)", () => {
     const html = await (await request.get("/")).text();
     expect(html).not.toMatch(PHONE_PATTERN);
     expect(html).not.toContain("Resume 2026");
-    // Not a bare "@": React's own payload contains "$@1b"-style references.
-    expect(html).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
+    // Not a bare "@": React's payload has "$@1b" references, and `next dev` adds module paths
+    // like "next@16.5.3_@playwright+test". An address needs an alphabetic TLD.
+    expect(html).not.toMatch(/[\w.+-]+@[a-z0-9-]+(\.[a-z]{2,})+/i);
     expect(html).toContain("[at]");
   });
 
@@ -122,6 +123,59 @@ test.describe("without JavaScript", () => {
     expect(noscriptText).toContain("Interactive features need JavaScript. The full CV is below.");
     await expect(page.getByRole("button", { name: "Ask this document" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Check fit with your role" })).toHaveCount(0);
-    await expect(page.getByText(/\[at\].*\[dot\]/)).toBeVisible();
+    expect(noscriptText).toMatch(/Email: \S+ \[at\] \S+ \[dot\] \S+/);
   });
+});
+
+// Real devices: small phones, phones, tablets (portrait and landscape), laptops, desktops and
+// large monitors. The layout must never scroll sideways and must use the width it has.
+const VIEWPORTS = [
+  { width: 320, height: 640 },
+  { width: 375, height: 812 },
+  { width: 414, height: 896 },
+  { width: 768, height: 1024 },
+  { width: 1024, height: 768 },
+  { width: 1280, height: 800 },
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
+  { width: 2560, height: 1440 },
+];
+
+test.describe("responsive layout", () => {
+  for (const viewport of VIEWPORTS) {
+    test(`${viewport.width}px: no sideways scroll, content uses the layout width`, async ({
+      page,
+    }, testInfo) => {
+      test.skip(testInfo.project.name !== "desktop", "viewports are set explicitly here");
+      await page.setViewportSize(viewport);
+      await page.goto("/");
+      await expect(page.getByRole("button", { name: "Ask this document" })).toBeVisible();
+
+      const layout = await page.evaluate(() => {
+        const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect();
+        const stats = box("#impact-heading + ul");
+        const main = document.querySelector("main") as HTMLElement;
+        const mainStyle = getComputedStyle(main);
+        const contentWidth =
+          main.clientWidth -
+          Number.parseFloat(mainStyle.paddingLeft) -
+          Number.parseFloat(mainStyle.paddingRight);
+        const lefts = [...document.querySelectorAll("#highlights-heading + ol > li")].map((item) =>
+          Math.round(item.getBoundingClientRect().left),
+        );
+        return {
+          overflowX: document.documentElement.scrollWidth > window.innerWidth,
+          statsWidth: Math.round(stats?.width ?? 0),
+          contentWidth: Math.round(contentWidth),
+          highlightColumns: new Set(lefts).size,
+        };
+      });
+
+      expect(layout.overflowX).toBe(false);
+      // ImpactStats spans the whole content box of <main>, whatever the screen.
+      expect(Math.abs(layout.statsWidth - layout.contentWidth)).toBeLessThanOrEqual(1);
+      // The 3 highlights sit side by side from the desktop breakpoint (1280px) up.
+      expect(layout.highlightColumns).toBe(viewport.width >= 1280 ? 3 : 1);
+    });
+  }
 });

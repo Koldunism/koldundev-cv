@@ -69,10 +69,10 @@ Todas dependen de E01-US01-T03.
 - **Modelo:** `[Sonnet]` · **Skill:** `/api-builder` · **Depende de:** E01-US01-T01
 - **Archivos:** `git-build-hours.ts`, `build-hours.ts`, `build-hours.spec.ts`
 - **Especificación:**
-  - `getBuildHours(): number | null`: `git log --reverse --format=%ct` (primer commit) y `HEAD`; horas redondeadas. `null` si git no está disponible o el clon es superficial (`git rev-parse --is-shallow-repository` = `true`).
-  - `formatBuildStat(hours: number | null): { figure: string; caption: string } | null`: `≤ 72` → `{ figure: '<N>h', caption: 'Built in <N>h, AI-first' }`; `> 72` → `{ figure: '2d', caption: 'Built over one weekend' }`; `null` → `null` y ImpactStats muestra solo las 3 cifras estáticas sin hueco.
+  - `getBuildHours(): number | null`: `git log --reverse --format=%ct` (primer commit) y el tag `launch` (`refs/tags/launch`), o `HEAD` mientras el tag no exista; horas redondeadas. `null` si git no está disponible o el clon es superficial (`git rev-parse --is-shallow-repository` = `true`).
+  - `formatBuildStat(hours: number | null): { figure: string; caption: string } | null`: `≤ 72` → `{ figure: '<N>h', caption: 'Built in <N>h, AI-first' }`; `> 72` → días reales `{ figure: '<D>d', caption: 'Built in <D> days, AI-first' }` con `D = round(horas / 24)`, hasta 999; `null`, o más de 999 días, → `null` y ImpactStats muestra solo las 3 cifras estáticas sin hueco.
 - **Tests obligatorios:**
-  - [ ] 48 → "48h"; 72 → "72h"; 73 → "Built over one weekend"; `null` → `null`
+  - [ ] 48 → "48h"; 72 → "72h"; 73 → "3d"; 200 → "8d"; `null` → `null`; más de 999 días → `null`
   - [ ] `figure` siempre ≤ 4 caracteres (límite del schema)
 - **Verificación (PowerShell):** `pnpm vitest run src/modules/build-insights; if ($?) { pnpm typecheck }`
 
@@ -82,5 +82,5 @@ Todas dependen de E01-US01-T03.
 | 1 | La página se vuelve dinámica (lectura de `searchParams` en servidor) y pierde el SSG | `dynamic = 'error'` hace fallar el build; T03 |
 | 2 | Fuga de props RSC: `CvContent` completo o el email literal pasan a un Client Component | Test de `toCvView` sin `@`; revisión `/code-auditor` |
 | 3 | Fuentes desde el CDN de Google (RGPD y CSP) | `fonts.spec.ts` |
-| 4 | CLS por fuentes o CTAs montados tarde | Hueco reservado + Lighthouse CLS en CI |
-| 5 | La cifra de horas sale de un clon superficial (horas falsas) | `null` con clon superficial; `fetch-depth: 0` en E05-US04-T01 |
+| 4 | CLS por fuentes o CTAs montados tarde | Marcadores invisibles con el mismo tamaño (`.js-placeholder`) y etiqueta "Email" de igual ancho antes de hidratar + Lighthouse CLS en CI |
+| 5 | La cifra de horas sale de un clon superficial (horas falsas) | `null` con clon superficial; `fetch-depth: 0` en E05-US04-T01 (el job E2E ya lo usa). El deploy debe exigir además que exista el tag `launch` |
