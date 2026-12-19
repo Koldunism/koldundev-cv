@@ -1,0 +1,29 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@playwright/mcp@0.0.88", "--isolated"]
+    },
+    "neon-dev": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@neondatabase/mcp-server-neon", "start", "${NEON_DEV_API_KEY}"]
+    },
+    "penpot": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@penpot/mcp-server"]
+    },
+    "posthog-readonly": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@posthog/mcp-server"],
+      "env": {
+        "POSTHOG_API_KEY": "${POSTHOG_READONLY_PERSONAL_API_KEY}",
+        "POSTHOG_HOST": "https://eu.posthog.com",
+        "POSTHOG_READ_ONLY": "true"
+      }
+    }
+  }
+}

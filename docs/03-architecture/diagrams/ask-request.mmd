@@ -1,0 +1,23 @@
+sequenceDiagram
+  autonumber
+  participant UI as AskPanel (client)
+  participant RH as POST /api/ask (Route Handler)
+  participant UC as AskQuestion (use case)
+  participant RL as RateLimiter (Neon)
+  participant LLM as AnthropicLlmGateway
+  participant LOG as QuestionLog (Neon)
+  UI->>RH: { question, history } (JSON, same Origin)
+  RH->>UC: AskRequest (Zod-validated)
+  UC->>RL: hit(ask, HMAC(ip,salt)) + hit(global, day)
+  alt over limit
+    RL-->>UC: limited(retryAfter) / budgetExhausted
+    UC-->>UI: 429 RateLimited / 503 BudgetExhausted
+  else allowed
+    UC->>LLM: stream(system + CV documents[citations] + history + question)
+    loop streaming
+      LLM-->>UI: NDJSON {type:text} / {type:citation, sectionId}
+    end
+    LLM-->>UC: final (stop_reason, usage)
+    UC-->>UI: {type:done, refused, citationsCount, latencyMs}
+    UC->>LOG: insert(question, refused, citations, latency, model) + purge > 90d
+  end
