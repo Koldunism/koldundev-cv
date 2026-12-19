@@ -1,51 +1,58 @@
 # Session Handoff — Sesion en curso
 
-- **Timestamp (UTC):** 2026-12-19T14:14:47Z
-- **Rama Git:** `main`
-- **Commit Base:** `6b3bcbe`
-- **Continues-From:** docs/handoffs/HANDOFF-20261219-151447.md
+- **Timestamp (UTC):** 2026-12-19T19:31:39Z
+- **Rama Git:** `docs/handoff-e01-complete`
+- **Commit Base:** `1bdf32c`
+- **Continues-From:** docs/handoffs/HANDOFF-20261219-203139.md
 
 ## 1. Objetivo Actual
-- **Historia / Épica:** E01 US-01 (#2) está cerrada. La siguiente es E01 US-02 (vista summary del CV), con las tareas #24 a #27.
-- **Tarea Atómica activa:** ninguna. La próxima es E01-US02-T01 (#24): tokens de DESIGN.md y fuentes autoalojadas.
-- **Estado general:** `main` está en `6b3bcbe` con el CI en verde en los 3 jobs. No hay PRs abiertas.
+- **Historia / Épica:** E01 (CV core) completa: US-01 a US-06 mergeadas, con QA y auditoría hechas en cada una.
+- **Tarea Atómica activa:** ninguna. Siguiente bloque: E05-US04 (CI/deploy) o E03 (Ask my CV), a decidir con el owner.
+- **Estado general:** el sitio es una página estática completa (header, vista summary y deep con toggle sincronizado con la URL, widget de zona horaria, contacto, impresión, 404 y error). No está desplegado.
+
 
 ## 2. Completado y Verificado
-- US-01 completa. Tareas mergeadas: #21 (PR #54), #22 (PR #57) y #23 (PR #58, con el contenido aprobado por el owner). Además se cerraron #55 (agente endurecido), #56 (sin caché de pnpm en el job Security) y #59 (PR #61: AgentShield 1.6.0 como devDependency exacta que se ejecuta con `pnpm exec`, y Semgrep `1.189.0` fijado por digest).
-- `/qa-verifier` sobre US-01, todo en PASS: lint, typecheck, 21 tests unitarios, build, 2 tests e2e, y Chromium real a 375 y 1440 px sin errores de consola ni de red y sin email ni teléfono en el HTML.
-- `/code-auditor` sobre `c698193..c9f37c2`: APROBADO CON OBSERVACIONES, sin hallazgos bloqueantes. El importante se resolvió en #59; los menores quedan en #60.
-- `src/modules/profile/content/cv.ts` es la única fuente de los datos del CV. `loadCv()` se ejecuta al cargar el módulo de `src/app/page.tsx`: con contenido inválido, `pnpm build` falla (se probó duplicando un id). El snapshot del contenido está en `src/modules/profile/infrastructure/__snapshots__/`.
-- ai-swe-suite, cambios locales SIN commitear, para revisión del owner: `templates/mcp.project.json`, `templates/project-CLAUDE.template.md`, `templates/ci/ci.yml` (sin caché en Security, AgentShield con `pnpm exec`, Semgrep por digest), `skills/05-implementation/project-scaffold/SKILL.md` (AgentShield como devDependency), `skills/06-quality-security/sec-shield/SKILL.md`, `skills/07-ops-continuity/prod-triage/SKILL.md` e `INSTALL_AND_SMOKE_TEST.md`.
+- Sobre `main` 1bdf32c: `pnpm lint`, `pnpm typecheck`, `pnpm test -- --run` (131 tests), `pnpm build` exit 0; Playwright contra el build de producción: 112 passed, 12 skipped por diseño, dos ejecuciones iguales.
+- Chromium real a 375 y 1440 px: sin errores de consola ni de red inesperados, sin overflow, CLS 0 en contacto y widget.
+- Auditorías `/code-auditor`: US-02, US-03 y US-04..06 con 0 bloqueantes; los importantes están resueltos (PR #68, #71, #81).
+- Bugs pequeños cerrados: #60 (teléfono), #67 (DocMeta en el contenido), fecha en una línea; #66 con la guarda de build (falta el cableado en CI).
+
 
 ## 3. Decisiones Técnicas Tomadas (y su "Por Qué")
-- Contenido del CV aprobado por el owner. Slug de LinkedIn: `juan-gabriel-palermo`. UTN: de 2020-03 a 2023-12, no completada. UBIX: "New York, United States · Remote". Se aprobaron los añadidos inferidos (español nativo, grupo AI-first, Jest y NestJS). Se pueden quitar bullets genéricos, pero **nunca** una experiencia laboral entera. Cualquier cambio de contenido en `cv.ts` necesita la aprobación del owner antes del merge.
-- Merges a `main` por squash con `--match-head-commit`. Cada issue va en su propia PR con `Closes #N`; el auditor lo señaló.
-- El job Security instala dependencias después de Semgrep y Trivy, para que `node_modules` no entre en su análisis. Ese job no usa caché de pnpm.
-- `.gitattributes` fuerza LF, porque `core.autocrlf=true` rompía Biome en Windows.
+- **Sin offset fijo en el HTML estático:** el widget de zona horaria renderiza solo "Barcelona"; el offset y la hora salen en cliente desde la zona IANA (`location.timezone` del contenido). Un UTC+1 congelado en el build sería falso en verano.
+- **`<main>` y `<footer>`:** el footer va fuera de `<main>` para ser el `contentinfo` de la página.
+- **Copy email:** la etiqueta cambia a "Copied ✓" y un `role="status"` `sr-only` siempre montado anuncia el cambio. Un `status` dentro del botón rompía su nombre accesible.
+- **Error boundary:** usa `retry()` (Next 16.2+), no `reset()`. La ruta de prueba es `/e2e-boom` (una carpeta con `_` inicial no enruta) y responde 404 sin `E2E=1`; Playwright arranca el servidor con `E2E=1`.
+- **Contacto en la página de error:** `ContactProvider` en el layout raíz entrega solo email partido y URL pública (A-03).
+- **Merges:** el owner autorizó merge automático con CI verde y `--match-head-commit`. Los cambios en `cv.ts` siguen necesitando su OK.
+- **Verificar contra prod sin tocar su dev server:** config temporal `.qa.playwright.config.ts` con `webServer: undefined` y `next start -p 3400`; borrarla antes de `pnpm lint`.
+
 
 ## 4. Enfoques Probados que Fallaron (No Repetir)
-- `require.resolve("ecc-agentshield/package.json")` falla porque el paquete no exporta ese subpath. Para usar sus dependencias, ir a `node_modules/.pnpm/<pkg>@*`.
-- `gh pr edit` falla por el error de GraphQL de Projects classic. Usar `gh api -X PATCH repos/Koldunism/koldundev-cv/pulls/<n> -F body=@archivo`.
-- Playwright MCP no está cargado cuando la sesión arranca en `C:\dev`. La verificación en navegador se hace con el Chromium de Playwright por script, contra `pnpm start -p 3100`.
+- `role="status"` dentro del botón Copy: el botón pierde su nombre accesible.
+- Carpeta `__e2e` para la ruta de prueba: es privada y no enruta.
+- `hidden` para ocultar la vista inactiva: el preflight de Tailwind lo fuerza con `!important`; se usa `data-inactive` bajo `@media (scripting: enabled)`.
+
 
 ## 5. Bloqueos, Riesgos y Pendientes Conocidos
-- #60 (menor): ampliar `PHONE_PATTERN`, que no detecta `600000000` ni `600.000.000`, actualizando antes la historia, y reforzar dos tests flojos de `cv-content.schema.spec.ts`.
-- No hay test automatizado de que el build falle con contenido inválido; solo se probó a mano. Lo garantiza `loadCv()` a nivel de módulo de página.
-- AgentShield deja altos y medios aceptados (ver la PR #54). En local da 10 críticos más por `.claude/rules/*`, que están en `.gitignore`; el CI no los ve.
+- Sin bloqueos activos. Sitio sin desplegar (sin enlace de Vercel).
+- #66 sigue abierto: el job de deploy (E05-US04-T01, #50) debe exportar `REQUIRE_LAUNCH_TAG=true` y documentar el tag `launch`.
+- `track()` es un no-op hasta E05-US01; el `$pageview` de la 404 también espera a E05-US01.
+- Menores de auditoría sin hacer: test de Reload que pruebe un reintento real, clase de botón duplicada y módulos compartidos dentro del grupo `(cv)`.
+- Cambios locales de ai-swe-suite pendientes de revisión del owner (plantillas y skills sec-shield, prod-triage, project-scaffold).
+
 
 ## 6. Siguientes Pasos Exactos (1 a 3 Acciones)
-1. **E01-US02-T01 (#24): tokens de DESIGN.md y fuentes autoalojadas** — Skill: `/ui-builder` · Modelo: según la etiqueta de la tarea en `docs/04-specs/tasks/e01-us02-tasks.md` · Fuente: `docs/02-ux/DESIGN.md`.
-2. **#60: patrón de teléfono y tests del schema** — Skill: `/api-builder` · Modelo: `Opus` · Archivos: `docs/04-specs/stories/e01-cv-core.md` §US-01, `src/modules/profile/domain/cv-content.schema.ts` y su spec.
-3. **Revisión del owner de los cambios de ai-swe-suite sin commitear** — Skill: ninguno · Modelo: `Sonnet` · Archivos listados en §2.
+1. **Elegir el siguiente épico con el owner** — E03 (Ask my CV, el diferenciador) o E05-US04 (pipeline y deploy para publicar lo que ya hay). Skill: `/api-builder` para E03-US01-T01 (#35) o `/qa-verifier` para #50 · Modelo: `[Opus]` en ambos · Archivo: `docs/04-specs/tasks/e03-us01-tasks.md` o `docs/04-specs/tasks/e05-us04-tasks.md`
+
 
 ## 7. Snapshot Automático de Git
 ### Últimos Commits
-- `6b3bcbe fix(ci): pin AgentShield and Semgrep versions (Closes #59) (#61)`
-- `c9f37c2 feat(profile): real CV content and build-time validation (E01-US01-T03) (#58)`
-- `e8cacbb feat(profile): CvContent Zod schema with stable section ids (E01-US01-T02) (#57)`
-- `4c044b6 fix(ci): drop pnpm cache from the security job (#56)`
-- `e8b6a21 chore(scaffold): Next.js 16 skeleton with strict toolchain (E01-US01-T01) (#54)`
+- `1bdf32c fix(ui): audit findings for E01 US-04 to US-06 (#81)`
+- `5a16873 feat(ui): 404 and error pages without information leaks (E01-US06-T01) (#80)`
+- `d220479 feat(ui): print stylesheet for the full document (E01-US05-T02) (#79)`
+- `6efad0e feat(ui): contact actions, assembled-in-browser email and document footer (E01-US05-T01) (#78)`
+- `a1f2a59 feat(ui): TimezoneWidget with reserved height (E01-US04-T02) (#77)`
 
 ### Archivos con Cambios Locales
-- `?? docs/HANDOFF.md`
-- `?? docs/handoffs/`
+- `?? docs/handoffs/HANDOFF-20261219-203139.md`
