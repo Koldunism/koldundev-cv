@@ -28,7 +28,12 @@ export default function HomePage() {
         Skip to content
       </a>
       <main id="main" className="mx-auto w-full max-w-[1120px] px-5 pt-6 md:px-8 xl:px-16">
-        <DocMeta rev={rev} availability={view.availability} />
+        <DocMeta
+          rev={rev}
+          availability={view.availability}
+          documentId={view.documentId}
+          city={view.city}
+        />
         <article className="flex flex-col gap-12 py-12 md:py-16 xl:gap-16">
           <CvHeader view={view} />
           {/* Both views are in the static HTML; ViewToggle only decides which one shows. Without

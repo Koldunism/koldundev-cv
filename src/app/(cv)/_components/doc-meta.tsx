@@ -2,13 +2,17 @@ type DocMetaProps = {
   /** `YYYY.MM` of the build, i.e. of the last deploy (DESIGN.md §4). */
   rev: string;
   availability: string;
+  documentId: string;
+  city: string;
 };
 
-export function DocMeta({ rev, availability }: DocMetaProps) {
+export function DocMeta({ rev, availability, documentId, city }: DocMetaProps) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 border-b border-border-default pb-3 font-mono text-meta uppercase text-text-muted">
-      <span>DOC JGP-CV · rev {rev}</span>
-      <span>Barcelona · UTC+1</span>
+      <span>
+        DOC {documentId} · rev {rev}
+      </span>
+      <span>{city}</span>
       <span className="normal-case text-accent-primary">
         <span aria-hidden="true">● </span>
         {availability}
