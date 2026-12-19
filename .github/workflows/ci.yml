@@ -82,7 +82,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: [quality]
     timeout-minutes: 15
-    if: hashFiles('playwright.config.ts', 'apps/web/playwright.config.ts') != ''
 
     steps:
       - name: Checkout repository
