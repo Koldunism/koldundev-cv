@@ -7,6 +7,11 @@ async function revealDeepPanel(page: import("@playwright/test").Page) {
   );
 }
 
+const deepPanel = (page: import("@playwright/test").Page) =>
+  page.locator('[data-view-panel="deep"]');
+const summaryPanel = (page: import("@playwright/test").Page) =>
+  page.locator('[data-view-panel="summary"]');
+
 test.describe("deep view: static HTML (US-03 T01)", () => {
   test("static: the HTML carries every anchor target and the § sections", async ({ request }) => {
     const html = await (await request.get("/")).text();
@@ -19,8 +24,8 @@ test.describe("deep view: static HTML (US-03 T01)", () => {
     await page.goto("/");
     await revealDeepPanel(page);
 
-    const labels = await page
-      .locator('[data-view-panel="deep"] p[aria-hidden="true"]')
+    const labels = await deepPanel(page)
+      .getByText(/^§\d — /)
       .allTextContents();
     expect(labels.map((text) => text.replace(/\s+/g, " ").trim())).toEqual([
       "§1 — Experience",
@@ -76,11 +81,6 @@ test.describe("deep view: static HTML (US-03 T01)", () => {
   });
 });
 
-const deepPanel = (page: import("@playwright/test").Page) =>
-  page.locator('[data-view-panel="deep"]');
-const summaryPanel = (page: import("@playwright/test").Page) =>
-  page.locator('[data-view-panel="summary"]');
-
 test.describe("view toggle (US-03 T02)", () => {
   test("clicking Deep dive switches in place: URL, aria-pressed, no navigation, no new history entry", async ({
     page,
@@ -127,6 +127,18 @@ test.describe("view toggle (US-03 T02)", () => {
     page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
     page.on("pageerror", (error) => errors.push(String(error)));
 
+    // Record when the highlight class is added and removed, to measure its real duration.
+    await page.addInitScript(() => {
+      const marks: { added?: number; removed?: number } = {};
+      (window as unknown as { __highlight: typeof marks }).__highlight = marks;
+      new MutationObserver(() => {
+        const has = document.getElementById("exp-santander")?.classList.contains("bg-bg-subtle");
+        if (has && marks.added === undefined) marks.added = performance.now();
+        if (!has && marks.added !== undefined && marks.removed === undefined) {
+          marks.removed = performance.now();
+        }
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    });
     await page.goto("/?view=deep#exp-santander");
     const section = page.locator("#exp-santander");
 
@@ -134,6 +146,11 @@ test.describe("view toggle (US-03 T02)", () => {
     await expect(section).toHaveClass(/bg-bg-subtle/);
     await expect(section).toBeInViewport(); // not hidden behind anything
     await expect(section).not.toHaveClass(/bg-bg-subtle/, { timeout: 5000 });
+    const { added, removed } = await page.evaluate(
+      () => (window as unknown as { __highlight: { added: number; removed: number } }).__highlight,
+    );
+    expect(removed - added, "highlight lasts about 2 s").toBeGreaterThanOrEqual(1900);
+    expect(removed - added, "highlight lasts about 2 s").toBeLessThanOrEqual(3000);
     expect(errors, "no console errors or hydration mismatches").toEqual([]);
   });
 
@@ -170,6 +187,23 @@ test.describe("view toggle (US-03 T02)", () => {
     await expect(page.locator("#exp-ubix")).toBeInViewport();
   });
 
+  test("Back after following a [n] reference returns to the summary and to /", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Deep dive" })).toBeVisible(); // hydrated
+    await page.getByRole("link", { name: "Evidence for highlight 1" }).click();
+    await expect(deepPanel(page)).toBeVisible();
+
+    await page.goBack();
+
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("button", { name: "30-second view" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(summaryPanel(page)).toBeVisible();
+    await expect(deepPanel(page)).toBeHidden();
+  });
+
   test("keyboard: Tab to Deep dive, Space switches, and the focus ring is 2px", async ({
     page,
   }) => {
@@ -194,11 +228,24 @@ test.describe("view toggle (US-03 T02)", () => {
     const summaryButton = page.getByRole("button", { name: "30-second view" });
     await expect(deepButton).toBeVisible();
 
-    await deepButton.click();
-    await summaryButton.click();
-    await deepButton.click();
-    await summaryButton.click();
-    await deepButton.click();
+    // Five alternating clicks dispatched back to back, within the 300 ms budget of the story.
+    const elapsed = await page.evaluate(() => {
+      const buttons = Object.fromEntries(
+        [...document.querySelectorAll("fieldset button")].map((b) => [b.textContent, b]),
+      ) as Record<string, HTMLButtonElement>;
+      const start = performance.now();
+      for (const label of [
+        "Deep dive",
+        "30-second view",
+        "Deep dive",
+        "30-second view",
+        "Deep dive",
+      ]) {
+        buttons[label]?.click();
+      }
+      return performance.now() - start;
+    });
+    expect(elapsed).toBeLessThan(300);
 
     await expect(deepButton).toHaveAttribute("aria-pressed", "true");
     await expect(summaryButton).toHaveAttribute("aria-pressed", "false");

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { citableIdsOf } from "../domain/cv-content.schema";
 import { loadCv } from "../infrastructure/load-cv";
 import { parseViewParam, toCvView } from "./cv-view";
 import { formatPeriod } from "./format-period";
@@ -39,9 +40,7 @@ describe("toCvView", () => {
 
   it("numbers the 3 highlights [1]..[3] and links each to an existing section id", () => {
     const view = toCvView(cv, build);
-    const knownIds = new Set(
-      [cv.experience, cv.education, cv.skills, cv.certifications].flat().map((item) => item.id),
-    );
+    const knownIds = new Set(citableIdsOf(cv));
     expect(view.highlights.map((h) => h.n)).toEqual([1, 2, 3]);
     for (const [index, highlight] of view.highlights.entries()) {
       expect(highlight.text).toBe(cv.highlights[index]?.text);
@@ -109,11 +108,16 @@ describe("toCvView", () => {
 
     it("lists every anchor target once in sectionIds, and each is a real item id", () => {
       const view = toCvView(cv, build);
-      const expected = [cv.experience, cv.education, cv.skills, cv.certifications]
-        .flat()
-        .map((item) => item.id);
+      const expected = citableIdsOf(cv);
       expect([...view.sectionIds].sort()).toEqual([...expected].sort());
       expect(new Set(view.sectionIds).size).toBe(view.sectionIds.length);
+    });
+
+    it("keeps every highlight reference resolvable through sectionIds", () => {
+      const view = toCvView(cv, build);
+      for (const highlight of view.highlights) {
+        expect(view.sectionIds).toContain(highlight.href.slice(1));
+      }
     });
 
     it("still carries no literal email in the whole DTO", () => {
