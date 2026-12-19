@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { citableIdsOf } from "./citable-ids";
 
 /**
  * A phone number must never reach the page, the prompt or the repo content. At least 9 digits,
@@ -199,13 +200,6 @@ export const CvContentSchema = CvContentShape.superRefine((cv, ctx) => {
 export type CvContent = z.infer<typeof CvContentSchema>;
 /** Shape of the hand-written content before parsing (ids are plain strings). */
 export type CvContentInput = z.input<typeof CvContentSchema>;
-
-/** Ids of the sections a highlight can cite; the deep view renders exactly these as anchors. */
-export function citableIdsOf(
-  cv: Pick<CvContent, "experience" | "education" | "skills" | "certifications">,
-): string[] {
-  return [cv.experience, cv.education, cv.skills, cv.certifications].flat().map((item) => item.id);
-}
 
 /** Every id a citation or an anchor can point to. */
 export function sectionIdsOf(cv: CvContent): ReadonlySet<SectionId> {

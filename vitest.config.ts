@@ -8,6 +8,6 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.spec.ts", "scripts/**/*.spec.ts"],
-    coverage: { provider: "v8", include: ["src/**", "scripts/**"] },
+    coverage: { provider: "v8", include: ["src/**/*.{ts,tsx}", "scripts/**/*.ts"] },
   },
 });

@@ -15,6 +15,7 @@
     "lint": "biome check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "eval:ask": "echo \"eval:ask pending: the adversarial battery arrives with E03-US02-T02\"",
     "db:generate": "echo \"db:generate pending: added by E03-US03-T01 (/db-modeler)\"",
     "db:migrate": "echo \"db:migrate pending: added by E03-US03-T01 (/db-modeler)\""
   },

@@ -1,4 +1,5 @@
-import { type CvContent, citableIdsOf } from "../domain/cv-content.schema";
+import { citableIdsOf } from "../domain/citable-ids";
+import type { CvContent } from "../domain/cv-content.schema";
 import { formatMonth, formatPeriod } from "./format-period";
 
 export type ViewMode = "summary" | "deep";

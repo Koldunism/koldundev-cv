@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { citableIdsOf } from "../domain/cv-content.schema";
+import { citableIdsOf } from "../domain/citable-ids";
 import { loadCv } from "../infrastructure/load-cv";
 import { parseViewParam, toCvView } from "./cv-view";
 import { formatPeriod } from "./format-period";
