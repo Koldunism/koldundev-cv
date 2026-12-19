@@ -72,6 +72,8 @@ describe("toCvView", () => {
     expect(Object.keys(toCvView(cv, build)).sort()).toEqual([
       "availability",
       "certifications",
+      "city",
+      "documentId",
       "education",
       "emailParts",
       "experience",
@@ -85,6 +87,13 @@ describe("toCvView", () => {
       "stack",
       "summary",
     ]);
+  });
+
+  it("passes the document id and city from the content, never a hardcoded offset", () => {
+    const view = toCvView(cv, build);
+    expect(view.documentId).toBe(cv.documentId);
+    expect(view.city).toBe(cv.location.city);
+    expect(JSON.stringify(view)).not.toMatch(/UTC[+-]\d/);
   });
 
   describe("deep view data", () => {

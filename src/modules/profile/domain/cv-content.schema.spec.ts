@@ -35,6 +35,8 @@ function validCv() {
     name: "Ada Example",
     role: "Software Engineer",
     summary: "Builds reliable web products.",
+    documentId: "ADA-CV",
+    location: { city: "Madrid", timezone: "Europe/Madrid" },
     contact: {
       email: "ada@example.com",
       linkedinUrl: "https://www.linkedin.com/in/ada-example",
@@ -104,6 +106,27 @@ describe("CvContentSchema", () => {
     expect(
       issuesOf(withChange((cv) => (cv.experience = [{ ...experienceItem(), end: null }]))),
     ).toEqual([]);
+  });
+
+  it.each([
+    ["Europe/Madrid", true],
+    ["America/Argentina/Buenos_Aires", true],
+    ["UTC", true],
+    ["Mars/Olympus", false],
+    ["UTC+1", false],
+    ["", false],
+  ])("timezone %s is valid: %s", (timezone, valid) => {
+    const issues = issuesOf(withChange((cv) => (cv.location = { city: "Madrid", timezone })));
+
+    expect(issues.some((i) => i.path === "location.timezone")).toBe(!valid);
+  });
+
+  it("rejects a missing document id or city with the exact path", () => {
+    const { documentId: _documentId, ...withoutId } = validCv();
+    const noCity = withChange((cv) => (cv.location = { city: "", timezone: "Europe/Madrid" }));
+
+    expect(issuesOf(withoutId).map((i) => i.path)).toContain("documentId");
+    expect(issuesOf(noCity).map((i) => i.path)).toContain("location.city");
   });
 
   it("rejects an empty experience list with the exact path", () => {

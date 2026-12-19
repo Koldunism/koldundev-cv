@@ -9,6 +9,8 @@ export const cv = {
   role: "Software & Product Engineer · AI-first",
   summary:
     "Software engineer with 7+ years building REST APIs, microservices and full-stack web products with Node.js, TypeScript, PostgreSQL, MongoDB and React. Lead Software Engineer at UBIX, leading 3 developers through the modernization of a high-traffic WordPress monolith. Built Santander Argentina's first public APIs. Works AI-first.",
+  documentId: "JGP-CV",
+  location: { city: "Barcelona", timezone: "Europe/Madrid" },
   contact: {
     email: "koldundev@gmail.com",
     linkedinUrl: "https://www.linkedin.com/in/juan-gabriel-palermo",

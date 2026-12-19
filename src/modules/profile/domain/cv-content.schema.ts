@@ -95,10 +95,24 @@ const HighlightSchema = z.strictObject({
   sectionId: SectionIdSchema,
 });
 
+/** An IANA zone such as `Europe/Madrid`. Fixed offsets like `UTC+1` are rejected: they drift with DST. */
+const IanaTimezoneSchema = z.string().refine((zone) => {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: zone });
+    return /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)*$/.test(zone);
+  } catch {
+    return false;
+  }
+}, "Must be an IANA timezone such as Europe/Madrid");
+
 const CvContentShape = z.strictObject({
   name: plainText(1, 80),
   role: plainText(1, 80),
   summary: plainText(1, 400),
+  /** Identifier printed in the document header (e.g. `JGP-CV`). */
+  documentId: plainText(1, 40),
+  /** Where the owner is based; the current UTC offset is derived from `timezone` at runtime. */
+  location: z.strictObject({ city: plainText(1, 60), timezone: IanaTimezoneSchema }),
   contact: z.strictObject({
     email: z.email(),
     linkedinUrl: z.url({ protocol: /^https$/, hostname: /^(www\.)?linkedin\.com$/ }),
