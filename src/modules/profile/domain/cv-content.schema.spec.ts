@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CvContentSchema, sectionIdsOf } from "./cv-content.schema";
+import { CvContentSchema, PHONE_PATTERN, sectionIdsOf } from "./cv-content.schema";
 
 // Placeholder content: real CV facts live only in src/modules/profile/content/cv.ts (T03).
 function experienceItem() {
@@ -95,8 +95,15 @@ describe("CvContentSchema", () => {
     );
   });
 
-  it("accepts an ongoing role (end: null means Present)", () => {
-    expect(issuesOf(validCv())).toEqual([]);
+  it("accepts a closed date range (end set) as well as an ongoing one", () => {
+    const closed = withChange(
+      (cv) => (cv.experience = [{ ...experienceItem(), start: "2020-01", end: "2021-06" }]),
+    );
+
+    expect(issuesOf(closed)).toEqual([]);
+    expect(
+      issuesOf(withChange((cv) => (cv.experience = [{ ...experienceItem(), end: null }]))),
+    ).toEqual([]);
   });
 
   it("rejects an empty experience list with the exact path", () => {
@@ -152,6 +159,43 @@ describe("CvContentSchema", () => {
     const issues = issuesOf({ ...cv, contact: { ...cv.contact, phone: "600000000" } });
 
     expect(issues.map((i) => i.path)).toContain("contact");
+  });
+
+  it("rejects a phone key at the root and inside an experience item", () => {
+    const cv = validCv();
+
+    expect(issuesOf({ ...cv, phone: "600000000" }).length).toBeGreaterThan(0);
+    expect(
+      issuesOf({ ...cv, experience: [{ ...experienceItem(), phone: "600000000" }] }).map(
+        (i) => i.path,
+      ),
+    ).toContain("experience.0");
+  });
+
+  describe("PHONE_PATTERN", () => {
+    it.each([
+      "600000000",
+      "600.000.000",
+      "600 000 000",
+      "+34 600 000 000",
+      "(+34) 600-000-000",
+      "600 00 00 00",
+    ])("matches %s", (value) => {
+      expect(PHONE_PATTERN.test(value)).toBe(true);
+    });
+
+    it.each([
+      "2024-06",
+      "2024-06-15",
+      "2020-2023",
+      "Mar 2020 – Dec 2023",
+      "7+ years",
+      "10,000+ users",
+      "v16.5.3",
+      "Next.js 16",
+    ])("does not match %s", (value) => {
+      expect(PHONE_PATTERN.test(value)).toBe(false);
+    });
   });
 
   it("rejects a highlight that points to a non-existent section", () => {

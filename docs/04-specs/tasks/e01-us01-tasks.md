@@ -54,7 +54,7 @@ graph LR
 - **Especificación:**
   - `export const CvContentSchema` con los límites exactos de la historia (borde 2): `name`, `role`, `summary`, `contact { email: z.email(), linkedinUrl: z.url() }`, `experience[]` (`id`, `company`, `title`, `start`, `end|null`, `location`, `bullets`, `tech`, `note?`), `education[]` (`id`, `institution`, `degree`, `status: 'completed'|'not-completed'|'in-progress'`, `start`, `end|null`), `skills[] { id, group, items }`, `languages[] { name, level }`, `certifications[]` (puede ser vacío), `impactStats` (longitud 4, unión discriminada por `kind`: `{ kind: 'static', id, figure: 1–4 chars, caption: 1–80 }` | `{ kind: 'build-hours', id }`, como máximo 1 de este tipo), `highlights` (longitud 3, `{ id, text, sectionId }`), `availability`.
   - `PlainText = z.string().refine(s => !/[<>]/.test(s))` aplicado a todo texto.
-  - `superRefine` global: ids únicos (mensaje exacto `Duplicate section id: <id>`); `highlights[].sectionId` existe; ningún string coincide con `PHONE_PATTERN = /\+?\d[\d\s-]{8,}\d/` y no existe clave `phone`.
+  - `superRefine` global: ids únicos (mensaje exacto `Duplicate section id: <id>`); `highlights[].sectionId` existe; ningún string coincide con `PHONE_PATTERN = /\+?\d(?:[\s.\-()]*\d){8,}/` y no existe clave `phone`.
   - `export type CvContent = z.infer<…>`; `export type SectionId = string` con marca (`z.string().brand<'SectionId'>()`) y `export function sectionIdsOf(cv: CvContent): ReadonlySet<SectionId>`.
 - **Tests obligatorios:**
   - [ ] Contenido válido mínimo → parse ok

@@ -1,7 +1,11 @@
 import { z } from "zod";
 
-/** A phone number must never reach the page, the prompt or the repo content. */
-export const PHONE_PATTERN = /\+?\d[\d\s-]{8,}\d/;
+/**
+ * A phone number must never reach the page, the prompt or the repo content. At least 9 digits,
+ * allowing spaces, dots, hyphens and parentheses between them; dates and year ranges have 8 or
+ * fewer digits and do not match.
+ */
+export const PHONE_PATTERN = /\+?\d(?:[\s.\-()]*\d){8,}/;
 
 const KEBAB_CASE_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const YEAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
