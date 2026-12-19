@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 // Tuesday 2026-01-13 14:00 UTC: 15:00 in Barcelona (UTC+1), 09:00 in New York.
 const NOW = new Date("2026-01-13T14:00:00Z");

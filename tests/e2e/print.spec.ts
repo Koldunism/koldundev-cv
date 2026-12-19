@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test.describe("print sheet (US-05 T02)", () => {
   test.beforeEach(async ({ page }) => {

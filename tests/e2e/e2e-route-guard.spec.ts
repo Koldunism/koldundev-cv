@@ -1,5 +1,5 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 // A production server started WITHOUT E2E=1 must not serve the test-only route. This test starts
 // its own server on a private port (the Playwright one runs with E2E=1) from the same build.
