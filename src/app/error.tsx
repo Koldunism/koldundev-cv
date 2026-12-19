@@ -9,15 +9,15 @@ import { actionClass, ErrorPageShell } from "./(cv)/_components/error-page-shell
  * variables, and none of that may reach a visitor.
  */
 export default function ErrorPage({
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   const contact = useContact();
   return (
     <ErrorPageShell title="Something broke on this page.">
-      <button type="button" onClick={reset} className={actionClass}>
+      <button type="button" onClick={retry} className={actionClass}>
         Reload
       </button>
       {contact ? (

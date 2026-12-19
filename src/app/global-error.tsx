@@ -5,10 +5,10 @@
  * the layout nor the fonts nor the stylesheet. Same copy, minimal inline styles, no details.
  */
 export default function GlobalError({
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   return (
     <html lang="en">
@@ -17,7 +17,7 @@ export default function GlobalError({
           margin: 0,
           padding: "4rem 1.25rem",
           background: "#fff",
-          color: "#111",
+          color: "#17171b",
           fontFamily: "Georgia, serif",
         }}
       >
@@ -25,13 +25,13 @@ export default function GlobalError({
           <h1 style={{ fontSize: "2rem", fontWeight: 400 }}>Something broke on this page.</h1>
           <button
             type="button"
-            onClick={reset}
+            onClick={retry}
             style={{
               minHeight: "44px",
               padding: "0 1rem",
-              border: "1px solid #111",
+              border: "1px solid #17171b",
               background: "#fff",
-              color: "#111",
+              color: "#17171b",
               font: "inherit",
               cursor: "pointer",
             }}

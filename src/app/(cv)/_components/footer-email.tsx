@@ -8,7 +8,6 @@ import { useIsClient } from "./use-is-client";
  * (A-03); the same-size invisible placeholder keeps the footer from shifting on hydration.
  */
 export function FooterEmail({ parts }: { parts: EmailParts }) {
-  const text = assembleEmail(parts);
   if (!useIsClient()) {
     return (
       <span aria-hidden="true" className="js-placeholder invisible">
@@ -16,5 +15,5 @@ export function FooterEmail({ parts }: { parts: EmailParts }) {
       </span>
     );
   }
-  return <span className="select-all">{text}</span>;
+  return <span className="select-all">{assembleEmail(parts)}</span>;
 }
