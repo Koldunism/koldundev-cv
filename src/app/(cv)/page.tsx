@@ -4,6 +4,7 @@ import { toCvView } from "@/modules/profile/application/cv-view";
 import { loadCv } from "@/modules/profile/infrastructure/load-cv";
 import { CvHeader } from "./_components/cv-header";
 import { DeepView } from "./_components/deep-view";
+import { DocFooter } from "./_components/doc-footer";
 import { DocMeta } from "./_components/doc-meta";
 import { PrimaryCtas } from "./_components/primary-ctas";
 import { SummaryView } from "./_components/summary-view";
@@ -46,6 +47,7 @@ export default function HomePage() {
           <PrimaryCtas view={view} />
         </article>
       </main>
+      <DocFooter view={view} rev={rev} />
     </>
   );
 }

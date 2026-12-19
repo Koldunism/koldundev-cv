@@ -50,7 +50,7 @@ test.describe("summary view (US-02)", () => {
     await expect(page.getByRole("button", { name: "Ask this document" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Check fit with your role" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Email" })).toHaveAttribute("href", /^mailto:/);
-    await expect(page.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: "LinkedIn", exact: true })).toHaveAttribute(
       "href",
       /^https:\/\/www\.linkedin\.com\//,
     );
