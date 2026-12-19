@@ -1,10 +1,12 @@
 import type { CvView } from "@/modules/profile/application/cv-view";
 import { ImpactStats } from "./impact-stats";
+import { TimezoneWidget } from "./timezone-widget";
 
 /** The 30-second view body: figures, highlights and the main stack. */
 export function SummaryView({ view }: { view: CvView }) {
   return (
     <div className="flex flex-col gap-12 xl:gap-16">
+      <TimezoneWidget city={view.city} timezone={view.timezone} />
       <ImpactStats stats={view.impactStats} />
 
       <section aria-labelledby="highlights-heading">

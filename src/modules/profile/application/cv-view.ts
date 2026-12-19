@@ -26,6 +26,8 @@ export type CvView = {
   availability: string;
   documentId: string;
   city: string;
+  /** IANA zone of the owner; the widget derives the current offset and clock from it. */
+  timezone: string;
   emailParts: { user: string; domain: string };
   linkedinUrl: string;
   impactStats: { id: string; figure: string; caption: string }[];
@@ -67,6 +69,7 @@ export function toCvView(cv: CvContent, build: BuildStat | null): CvView {
     availability: cv.availability,
     documentId: cv.documentId,
     city: cv.location.city,
+    timezone: cv.location.timezone,
     emailParts: splitEmail(cv.contact.email),
     linkedinUrl: cv.contact.linkedinUrl,
     impactStats: cv.impactStats.flatMap((stat) => {

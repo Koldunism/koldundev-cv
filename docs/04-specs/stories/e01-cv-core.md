@@ -147,7 +147,7 @@
 4. **Sin JS / en build:**
    - **Given** el HTML estático
    - **When** se inspecciona antes de hidratar
-   - **Then** contiene "Barcelona (UTC+1)", sin hora, en un contenedor de alto reservado (sin cambio de layout al hidratar)
+   - **Then** contiene solo "Barcelona" (sin hora ni offset: un UTC+1 congelado en el build sería falso en verano), en un contenedor de alto reservado (sin cambio de layout al hidratar)
 
 ### Checklist Obligatorio de 6 Bordes
 1. **Autorización y Propiedad:** Pública (regla común). La zona horaria del visitante nunca sale del navegador.
