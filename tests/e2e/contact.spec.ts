@@ -108,12 +108,15 @@ test.describe("contact actions (US-05 T01)", () => {
     expect(errors).toEqual([]);
   });
 
-  test("the footer carries the document id and the LinkedIn address as text", async ({ page }) => {
+  test("the footer carries the document id and a LinkedIn link", async ({ page }) => {
     await page.goto("/");
 
     const footer = page.getByRole("contentinfo");
 
     await expect(footer).toContainText(/end of doc jgp-cv/i);
-    await expect(footer.getByRole("link")).toHaveText("linkedin.com/in/juan-gabriel-palermo");
+    await expect(footer.getByRole("link", { name: "LinkedIn profile" })).toHaveAttribute(
+      "href",
+      LINKEDIN,
+    );
   });
 });

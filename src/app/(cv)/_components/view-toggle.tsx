@@ -118,7 +118,7 @@ export function ViewToggle({ summary, deep, sectionIds }: ViewToggleProps) {
   return (
     <>
       {isClient ? (
-        <fieldset aria-label="Choose view" className="flex w-fit min-w-0">
+        <fieldset aria-label="Choose view" data-print="hide" className="flex w-fit min-w-0">
           {OPTIONS.map((option, index) => {
             const pressed = mode === option.mode;
             return (
@@ -141,7 +141,7 @@ export function ViewToggle({ summary, deep, sectionIds }: ViewToggleProps) {
       ) : (
         // Same box before hydration, so nothing moves when the real buttons appear (CLS).
         // Removed by CSS when scripting is off (see globals.css).
-        <div aria-hidden="true" className="js-placeholder invisible flex w-fit">
+        <div aria-hidden="true" data-print="hide" className="js-placeholder invisible flex w-fit">
           {OPTIONS.map((option, index) => (
             <span
               key={option.mode}

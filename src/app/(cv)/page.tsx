@@ -23,6 +23,7 @@ export default function HomePage() {
   return (
     <>
       <a
+        data-print="hide"
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-bg-surface focus:px-4 focus:py-2 focus:font-mono focus:text-ui"
       >
