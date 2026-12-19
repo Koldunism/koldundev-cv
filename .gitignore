@@ -25,3 +25,7 @@ source/
 # ai-swe-suite copy (private suite) - pending decision A-05/A-08 before publishing
 .claude/skills/
 .claude/rules/
+
+# Next.js / TypeScript generated
+next-env.d.ts
+*.tsbuildinfo
