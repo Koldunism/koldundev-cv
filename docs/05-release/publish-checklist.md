@@ -1,0 +1,37 @@
+# Publish checklist — `Koldunism/koldundev-cv` (E05-US05)
+
+Making the repository public is **irreversible in practice**: forks, caches and search engines keep what was public. It is done only by the owner's explicit confirmation, at that moment. This document prepares the decision; it never executes it.
+
+## 1. Automated gates (re-run them right before publishing)
+
+| Gate | How | Status on 2026-12-19 (main) |
+| :--- | :--- | :--- |
+| No secret in the **full git history** | `security` job of CI (gitleaks, image pinned by digest); locally: `docker run … gitleaks detect --redact` | 85 commits scanned, no leaks |
+| `source/` never committed | `git log --all -- source/` must print nothing | empty |
+| Private paths ignored and untracked | `pnpm prepublish:check` (also a CI step): `.env*` (except `.env.example`), `CLAUDE.local.md`, `.claude/settings.local.json`, `source/`, `*.pem|*.key|*.p12` | no findings |
+| No phone number or personal mailbox in any tracked file | same script; the owner's email is allowed only in the CV content and its snapshot (A-03), reviewed exceptions are listed in the script | no findings |
+| Dependency audit, SAST, Trivy, AgentShield | `security` job of CI | green on every PR |
+
+If the history scan ever reports a secret: **do not publish**. First rotate the secret at its provider; then the owner decides, explicitly, whether to rewrite history. Never publish with a finding open.
+
+## 2. Decisions that are the owner's (not automated)
+
+1. **Content review.** A-08: everything in `docs/` is published as is (it is the evidence of the process), except the phone (never), the email (web only) and `source/` (never). The gates above enforce the "never" part; the rest is a read-through by the owner.
+2. **License.** There is no `LICENSE` file. Without one the code is public but *all rights reserved*. Choose one (for example MIT for the code, with the CV content excluded) or consciously leave it.
+3. **`.claude/skills/` and `.claude/rules/`** are ignored (copy of the private suite, pending A-05/A-08). CI skips AgentShield's file-dependent checks accordingly. Decide whether the public repo should carry them.
+4. **Neon region** is not decided in any ADR and the privacy notice does not state it. Decide it before launch.
+5. **Branch protection** cannot be enabled while the repository is private on this plan (GitHub returns 403). After publishing, require the three CI checks on `main` and disable force pushes.
+
+## 3. The command (owner only)
+
+```powershell
+gh repo edit Koldunism/koldundev-cv --visibility public --accept-visibility-change-consequences
+```
+
+Running it on an already public repository changes nothing. Afterwards verify, as an anonymous visitor (no `gh` auth), that the links of "How this was built" return HTTP `200`:
+
+```powershell
+curl.exe -s -o NUL -w "%{http_code}" https://github.com/Koldunism/koldundev-cv
+```
+
+Going back to private later does **not** remove copies already cached or forked: assume that before confirming.
