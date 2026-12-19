@@ -1,0 +1,127 @@
+import { expect, test } from "@playwright/test";
+
+// The CV never publishes a phone number, and never the old résumé file name.
+const PHONE_PATTERN = /\+?\d[\d\s-]{8,}\d/;
+
+test.describe("summary view (US-02)", () => {
+  test("shows the blocks of scenario 1 in order", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Juan Gabriel Palermo");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+
+    const order = await page.evaluate(() => {
+      const top = (el: Element | null) => (el ? el.getBoundingClientRect().top : Number.NaN);
+      const byText = (text: string) =>
+        [...document.querySelectorAll("main *")].find(
+          (el) => el.children.length === 0 && el.textContent?.includes(text),
+        ) ?? null;
+      return [
+        top(byText("DOC JGP-CV")),
+        top(document.querySelector("h1")),
+        top(byText("Software & Product Engineer")),
+        top(byText("Software engineer with")),
+        top(document.querySelector("#impact-heading")?.nextElementSibling ?? null),
+        top(document.querySelector("#highlights-heading")?.nextElementSibling ?? null),
+        top(document.querySelector("#stack-heading")?.nextElementSibling ?? null),
+        top(byText("LinkedIn")),
+      ];
+    });
+    expect(order.every((value) => Number.isFinite(value))).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  test("shows DocMeta, 3 numbered highlights and the four CTAs", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(page.getByText(/^DOC JGP-CV · rev \d{4}\.\d{2}$/)).toBeVisible();
+    await expect(page.getByText("Barcelona · UTC+1")).toBeVisible();
+
+    const highlights = page.getByRole("list").filter({ hasText: "[1]" }).getByRole("listitem");
+    await expect(highlights).toHaveCount(3);
+    for (const n of [1, 2, 3]) {
+      await expect(page.getByRole("link", { name: `Evidence for highlight ${n}` })).toHaveAttribute(
+        "href",
+        /^#[a-z0-9-]+$/,
+      );
+    }
+
+    await expect(page.getByRole("button", { name: "Ask this document" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Check fit with your role" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Email" })).toHaveAttribute("href", /^mailto:/);
+    await expect(page.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
+      "href",
+      /^https:\/\/www\.linkedin\.com\//,
+    );
+  });
+
+  test("/?view=foo shows the summary view", async ({ page }) => {
+    const response = await page.goto("/?view=foo");
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Juan Gabriel Palermo");
+    await expect(page.getByRole("heading", { name: "Highlights" })).toBeAttached();
+  });
+
+  test("HTML has no phone number, no résumé file name and no literal email", async ({
+    request,
+  }) => {
+    const html = await (await request.get("/")).text();
+    expect(html).not.toMatch(PHONE_PATTERN);
+    expect(html).not.toContain("Resume 2026");
+    // Not a bare "@": React's own payload contains "$@1b"-style references.
+    expect(html).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
+    expect(html).toContain("[at]");
+  });
+
+  test("375px: ImpactStats is a 2×2 grid with figures of at least 48px", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile", "mobile viewport only");
+    await page.goto("/");
+
+    const stats = page.locator("#impact-heading + ul > li");
+    await expect(stats).toHaveCount(4);
+
+    const boxes = await stats.evaluateAll((items) =>
+      items.map((item) => {
+        const { top, left } = item.getBoundingClientRect();
+        const figure = item.querySelector("span");
+        return {
+          top: Math.round(top),
+          left: Math.round(left),
+          fontSize: figure ? Number.parseFloat(getComputedStyle(figure).fontSize) : 0,
+        };
+      }),
+    );
+    expect(new Set(boxes.map((b) => b.top)).size).toBe(2);
+    expect(new Set(boxes.map((b) => b.left)).size).toBe(2);
+    for (const box of boxes) expect(box.fontSize).toBeGreaterThanOrEqual(48);
+
+    const overflows = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflows).toBe(false);
+  });
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the CV stays readable, the noscript line shows and interactive CTAs are absent", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Juan Gabriel Palermo");
+    // Playwright's "JS disabled" does not change how Chromium parses <noscript> (it stays
+    // `display: none` raw text), so its presence in the DOM is checked, not its visibility.
+    const noscriptText = await page
+      .locator("noscript")
+      .first()
+      .evaluate((el) => el.textContent);
+    expect(noscriptText).toContain("Interactive features need JavaScript. The full CV is below.");
+    await expect(page.getByRole("button", { name: "Ask this document" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Check fit with your role" })).toHaveCount(0);
+    await expect(page.getByText(/\[at\].*\[dot\]/)).toBeVisible();
+  });
+});
