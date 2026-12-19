@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { toCvView } from "@/modules/profile/application/cv-view";
 import { loadCv } from "@/modules/profile/infrastructure/load-cv";
+import { AnalyticsProvider } from "./_shared/analytics-provider";
 import { ContactProvider } from "./_shared/contact-context";
 import { newsreader, plexMono } from "./fonts";
 import "./globals.css";
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="en" className={`${newsreader.variable} ${plexMono.variable}`}>
       <body>
+        <AnalyticsProvider />
         <ContactProvider value={{ emailParts, linkedinUrl }}>{children}</ContactProvider>
       </body>
     </html>

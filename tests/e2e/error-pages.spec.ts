@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 // Strings that would reveal internals. The test route throws an error carrying all of them.
 const FORBIDDEN = [

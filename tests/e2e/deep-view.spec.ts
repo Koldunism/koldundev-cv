@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 /** The deep panel is `display: none` until the toggle shows it; reveal it to measure it. */
 async function revealDeepPanel(page: import("@playwright/test").Page) {

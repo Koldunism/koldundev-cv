@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 // The CV never publishes a phone number, and never the old résumé file name.
 const PHONE_PATTERN = /\+?\d[\d\s-]{8,}\d/;

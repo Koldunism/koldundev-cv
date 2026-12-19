@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, POSTHOG_URL, test } from "./fixtures";
 
 function directives(csp: string): Record<string, string[]> {
   return Object.fromEntries(
@@ -81,7 +81,10 @@ test.describe("security headers on the real build (US-03 T03)", () => {
     expect(problems, "no CSP violations or errors").toEqual([]);
   });
 
-  test("no request leaves the origin: fonts are self-hosted", async ({ page, baseURL }) => {
+  test("the only request that leaves the origin is PostHog EU; fonts are self-hosted", async ({
+    page,
+    baseURL,
+  }) => {
     const external: string[] = [];
     page.on("request", (request) => {
       if (!request.url().startsWith(baseURL ?? "")) external.push(request.url());
@@ -91,6 +94,7 @@ test.describe("security headers on the real build (US-03 T03)", () => {
     await expect(page.getByRole("button", { name: "Deep dive" })).toBeVisible();
 
     expect(external.filter((url) => /fonts\.(googleapis|gstatic)\.com/.test(url))).toEqual([]);
-    expect(external).toEqual([]);
+    // PostHog EU is the single allowed third party (ADR-006); the fixture answers it locally.
+    expect(external.filter((url) => !POSTHOG_URL.test(url))).toEqual([]);
   });
 });
