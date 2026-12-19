@@ -1,7 +1,7 @@
 # Historias de Usuario — Épica E-01: CV Core
 
 - **PRD de referencia:** `docs/01-discovery/PRD.md` (E-01) · UX: `user-flows.md` §F1, §F5 · Diseño: `DESIGN.md` · Arquitectura: `system-design.md` §2, ADR-001, ADR-002
-- **Estado:** Borrador (pendiente de las ambigüedades A-01…A-04 al final del archivo)
+- **Estado:** Ready for Engineering (decisiones A-0x confirmadas por el owner el 2026-12-19)
 
 > **Regla común de autorización en E-01:** todo el contenido es público y de solo lectura. No hay rutas privadas ni mutaciones: no existe IDOR posible porque no hay recursos por usuario (ADR-003). Por eso los escenarios anti-IDOR de la plantilla no aplican y se reemplazan por escenarios de "dato que nunca debe exponerse".
 
@@ -225,8 +225,8 @@
 
 ---
 
-## Ambigüedades bloqueantes (requieren confirmación del owner)
-| ID | Pregunta | Propuesta recomendada |
+## Decisiones confirmadas por el owner (2026-12-19)
+| ID | Pregunta | Decisión (propuesta aceptada) |
 | :--- | :--- | :--- |
 | **A-01** | ¿Qué 3 logros van como highlights en la vista de 30 segundos? | (1) Lidera a 3 ingenieros modernizando un monolito WordPress de alto tráfico en UBIX → `exp-ubix`; (2) Primeras APIs públicas de Santander Argentina para partners externos → `exp-santander`; (3) Pagos QR para billeteras digitales en Santander → `exp-santander` |
 | **A-02** | La cifra "48h" de ImpactStats debe ser **verdadera**. ¿Cómo la obtenemos? | Calcularla en build a partir de git: horas entre el primer commit del proyecto y el commit del lanzamiento, redondeadas ("Built in {N}h, AI-first"). Si pasa de 72 h, la leyenda cambia a "Built over one weekend". Nunca un número escrito a mano |

@@ -1,7 +1,7 @@
 # Historias de Usuario — Épica E-02: How this was built
 
 - **PRD de referencia:** `docs/01-discovery/PRD.md` (E-02) · UX: `user-flows.md` §F4 · Arquitectura: ADR-007, `system-design.md` (módulo `build-insights`)
-- **Estado:** Borrador (pendiente de A-05 al final del archivo)
+- **Estado:** Ready for Engineering (decisiones A-0x confirmadas por el owner el 2026-12-19)
 
 > **Regla común de autorización:** sección pública de solo lectura generada en build. Sin endpoints ni recursos por usuario (anti-IDOR no aplica). **Dato que nunca debe exponerse:** contenido de `source/`, secretos o rutas absolutas locales del owner.
 
@@ -80,7 +80,7 @@
 
 ---
 
-## Ambigüedades bloqueantes (requieren confirmación del owner)
-| ID | Pregunta | Propuesta recomendada |
+## Decisiones confirmadas por el owner (2026-12-19)
+| ID | Pregunta | Decisión (propuesta aceptada) |
 | :--- | :--- | :--- |
 | **A-05** | ¿La línea de tiempo menciona que las skills son **tuyas** (tu suite `ai-swe-suite`) y enlaza a ese repo? Hoy es privado | Mencionar "built with my own Claude Code skill suite (18 skills, 7 phases)" **sin enlace** mientras `ai-swe-suite` siga siendo privado; añadir el enlace solo si decides publicarlo |

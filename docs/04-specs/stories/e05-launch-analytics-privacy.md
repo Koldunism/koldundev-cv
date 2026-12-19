@@ -1,7 +1,7 @@
 # Historias de Usuario — Épica E-05: Lanzamiento, analítica y privacidad
 
 - **PRD de referencia:** `docs/01-discovery/PRD.md` (E-05, §5, §6, §7) · UX: `user-flows.md` §Privacidad · Arquitectura: ADR-001, ADR-003, ADR-006, ADR-007
-- **Estado:** Borrador (pendiente de A-08 al final del archivo)
+- **Estado:** Ready for Engineering (decisiones A-0x confirmadas por el owner el 2026-12-19)
 
 ---
 
@@ -167,7 +167,7 @@
 
 ---
 
-## Ambigüedades bloqueantes (requieren confirmación del owner)
-| ID | Pregunta | Propuesta recomendada |
+## Decisiones confirmadas por el owner (2026-12-19)
+| ID | Pregunta | Decisión (propuesta aceptada) |
 | :--- | :--- | :--- |
 | **A-08** | Los documentos de `docs/` mencionan datos tuyos (email, hechos del CV) y decisiones de diseño. Al hacerlos públicos, ¿hay algo que prefieras **no** exponer (ej. la lista de hallazgos sobre tu suite, el análisis de competidores)? | Publicar todo tal cual (es la evidencia del proceso), excepto: el email solo en la web (A-03), nunca el teléfono y nunca `source/`. Los hallazgos de la suite son un buen material de "lo que aprendí" |

@@ -1,7 +1,7 @@
 # Historias de Usuario — Épica E-03: Ask my CV
 
 - **PRD de referencia:** `docs/01-discovery/PRD.md` (E-03) · UX: `user-flows.md` §F2 · Arquitectura: ADR-003, ADR-004 (Citations, Opus 5.5 `effort: "low"`), ADR-005, `system-design.md` §3, `diagrams/ask-request.mmd`
-- **Estado:** Borrador (pendiente de A-06 y A-07 al final del archivo)
+- **Estado:** Ready for Engineering (decisiones A-0x confirmadas por el owner el 2026-12-19)
 
 > **Regla común de autorización:** `POST /api/ask` es público y anónimo. No hay recursos por usuario, así que IDOR no aplica: ningún endpoint devuelve preguntas de otros visitantes y la tabla `ask_questions` no se expone. Controles en su lugar:
 > - Comprobación de `Origin` (mismo origen; si no coincide → `403 ForbiddenOriginError`).
@@ -172,8 +172,8 @@
 
 ---
 
-## Ambigüedades bloqueantes (requieren confirmación del owner)
-| ID | Pregunta | Propuesta recomendada |
+## Decisiones confirmadas por el owner (2026-12-19)
+| ID | Pregunta | Decisión (propuesta aceptada) |
 | :--- | :--- | :--- |
 | **A-06** | Las 3 preguntas sugeridas del estado vacío | "Has he led engineering teams?", "What did he build at Santander?", "Is he open to remote or hybrid roles?" |
 | **A-07** | ¿El asistente puede hablar de expectativas salariales, motivos de salida o disponibilidad de agenda? | **No.** Están fuera de los datos verificados, así que aplica la negativa estándar con la sugerencia "Ask him directly — use the Email button". Esas conversaciones las llevas tú |
