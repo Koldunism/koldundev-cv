@@ -1,6 +1,6 @@
 import type { CvView } from "@/modules/profile/application/cv-view";
-import { obfuscatedEmail } from "../_lib/email";
-import { ContactActions } from "./contact-actions";
+import { ContactActions } from "../../_shared/contact-actions";
+import { obfuscatedEmail } from "../../_shared/email";
 import { InteractiveCtas } from "./interactive-ctas";
 
 export function PrimaryCtas({ view }: { view: CvView }) {

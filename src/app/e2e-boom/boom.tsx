@@ -2,10 +2,23 @@
 
 import { useEffect, useState } from "react";
 
-/** Throws while rendering on the client, to exercise `error.tsx`. The message is a canary. */
+const KEY = "e2e-boom-thrown";
+
+/**
+ * Throws while rendering on the client, once per browser session, to exercise `error.tsx`; the
+ * retry then renders normally, which proves that Reload really re-renders. The message is a canary.
+ */
 export function Boom() {
   const [boom, setBoom] = useState(false);
-  useEffect(() => setBoom(true), []);
-  if (boom) throw new Error("secret-internal-detail at /src/secret.ts process.env.SECRET_KEY");
-  return <p>Rendering…</p>;
+  const [recovered, setRecovered] = useState(false);
+  useEffect(() => {
+    if (window.sessionStorage.getItem(KEY) === null) {
+      window.sessionStorage.setItem(KEY, "1");
+      setBoom(true);
+    } else {
+      setRecovered(true);
+    }
+  }, []);
+  if (boom) throw new Error("secret-internal-detail");
+  return <p>{recovered ? "Recovered after retry." : "Rendering…"}</p>;
 }

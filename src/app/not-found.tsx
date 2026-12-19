@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { actionClass, ErrorPageShell } from "./(cv)/_components/error-page-shell";
+import { actionClass, ErrorPageShell } from "./_shared/error-page-shell";
 
 export default function NotFound() {
   return (
