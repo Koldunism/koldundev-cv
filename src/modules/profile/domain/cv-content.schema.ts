@@ -181,6 +181,8 @@ export const CvContentSchema = CvContentShape.superRefine((cv, ctx) => {
 });
 
 export type CvContent = z.infer<typeof CvContentSchema>;
+/** Shape of the hand-written content before parsing (ids are plain strings). */
+export type CvContentInput = z.input<typeof CvContentSchema>;
 
 /** Every id a citation or an anchor can point to. */
 export function sectionIdsOf(cv: CvContent): ReadonlySet<SectionId> {
