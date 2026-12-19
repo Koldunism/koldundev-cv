@@ -24,6 +24,8 @@ export default defineConfig({
     command: "pnpm build && pnpm start",
     url: baseURL,
     reuseExistingServer: !process.env.CI,
+    // Enables the test-only /e2e-boom route (404 in any other environment).
+    env: { E2E: "1" },
     timeout: 180_000,
   },
 });
