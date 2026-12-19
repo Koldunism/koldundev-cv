@@ -23,13 +23,12 @@ test("both DESIGN.md families load from our origin", async ({ page }) => {
     [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family),
   );
   expect(loaded.some((family) => family.includes("Newsreader"))).toBe(true);
-  // Plex Mono is only fetched once some text uses it, so check it is declared and loadable.
-  const monoLoadable = await page.evaluate(async () => {
-    const family = getComputedStyle(document.documentElement)
-      .getPropertyValue("--font-plex-mono")
-      .trim();
-    const faces = await document.fonts.load(`500 14px ${family}`);
-    return faces.length > 0;
+  // Plex Mono is only fetched once some text uses it, so load it explicitly. Only the real family:
+  // the generated "IBM Plex Mono Fallback" face is `local(Arial)`, absent on Linux CI runners.
+  const monoStatuses = await page.evaluate(async () => {
+    const faces = await document.fonts.load('500 14px "IBM Plex Mono"');
+    return faces.map((f) => f.status);
   });
-  expect(monoLoadable).toBe(true);
+  expect(monoStatuses.length).toBeGreaterThan(0);
+  expect(monoStatuses.every((status) => status === "loaded")).toBe(true);
 });
