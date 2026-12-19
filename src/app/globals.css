@@ -161,3 +161,14 @@
     display: none;
   }
 }
+
+/*
+ * Views: the inactive panel is hidden only when scripting is on. Without JavaScript (or in a
+ * browser that does not know the media feature) both views stay in the page, so no content is
+ * ever lost. `hidden` is not used: Tailwind's preflight forces `[hidden] { display: none !important }`.
+ */
+@media (scripting: enabled) {
+  [data-view-panel][data-inactive] {
+    display: none;
+  }
+}

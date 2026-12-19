@@ -1,4 +1,5 @@
 import type { CvContent } from "../domain/cv-content.schema";
+import { formatMonth, formatPeriod } from "./format-period";
 
 export type ViewMode = "summary" | "deep";
 
@@ -28,6 +29,27 @@ export type CvView = {
   impactStats: { id: string; figure: string; caption: string }[];
   highlights: { n: number; text: string; href: string }[];
   stack: { id: string; group: string; items: string[] }[];
+  experience: {
+    id: string;
+    company: string;
+    title: string;
+    period: string;
+    location: string;
+    bullets: string[];
+    tech: string[];
+    note?: string;
+  }[];
+  education: {
+    id: string;
+    institution: string;
+    degree: string;
+    status: "completed" | "not-completed" | "in-progress";
+    period: string;
+  }[];
+  languages: { name: string; level: string }[];
+  certifications: { id: string; name: string; issuer: string; date: string }[];
+  /** Every id the deep view renders as an anchor target; the toggle validates `#hash` against it. */
+  sectionIds: string[];
 };
 
 function splitEmail(email: string): { user: string; domain: string } {
@@ -59,5 +81,32 @@ export function toCvView(cv: CvContent, build: BuildStat | null): CvView {
       group: group.group,
       items: [...group.items],
     })),
+    experience: cv.experience.map((item) => ({
+      id: item.id,
+      company: item.company,
+      title: item.title,
+      period: formatPeriod(item.start, item.end),
+      location: item.location,
+      bullets: [...item.bullets],
+      tech: [...item.tech],
+      ...(item.note === undefined ? {} : { note: item.note }),
+    })),
+    education: cv.education.map((item) => ({
+      id: item.id,
+      institution: item.institution,
+      degree: item.degree,
+      status: item.status,
+      period: formatPeriod(item.start, item.end),
+    })),
+    languages: cv.languages.map((language) => ({ name: language.name, level: language.level })),
+    certifications: cv.certifications.map((item) => ({
+      id: item.id,
+      name: item.name,
+      issuer: item.issuer,
+      date: formatMonth(item.date),
+    })),
+    sectionIds: [cv.experience, cv.education, cv.skills, cv.certifications]
+      .flat()
+      .map((item) => item.id),
   };
 }

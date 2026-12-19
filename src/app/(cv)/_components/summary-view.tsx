@@ -1,17 +1,10 @@
 import type { CvView } from "@/modules/profile/application/cv-view";
 import { ImpactStats } from "./impact-stats";
-import { PrimaryCtas } from "./primary-ctas";
 
+/** The 30-second view body: figures, highlights and the main stack. */
 export function SummaryView({ view }: { view: CvView }) {
   return (
-    <article className="flex flex-col gap-12 py-12 md:py-16 xl:gap-16">
-      <header className="flex flex-col gap-4">
-        <h1 className="font-serif text-display-name break-words">{view.name}</h1>
-        <p className="font-serif text-role italic text-text-secondary">{view.role}</p>
-        {/* Reading width is capped here, not on the whole column (DESIGN.md §2: lead max 62ch). */}
-        <p className="max-w-[62ch] font-serif text-lead">{view.summary}</p>
-      </header>
-
+    <div className="flex flex-col gap-12 xl:gap-16">
       <ImpactStats stats={view.impactStats} />
 
       <section aria-labelledby="highlights-heading">
@@ -50,8 +43,6 @@ export function SummaryView({ view }: { view: CvView }) {
           ))}
         </dl>
       </section>
-
-      <PrimaryCtas view={view} />
-    </article>
+    </div>
   );
 }
