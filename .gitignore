@@ -29,3 +29,9 @@ source/
 # Next.js / TypeScript generated
 next-env.d.ts
 *.tsbuildinfo
+
+# CI reports
+reports/
+.lighthouseci/
+build-metrics.json
+.vercel/

@@ -7,12 +7,15 @@ import { newsreader, plexMono } from "./fonts";
 import "./globals.css";
 import "./print.css";
 
-export const metadata: Metadata = {
-  title: "koldundev-cv",
-};
-
 // Only the two public contact fields of the DTO travel to the client (the address stays split, A-03).
-const { emailParts, linkedinUrl } = toCvView(loadCv(), null);
+const cv = loadCv();
+const { emailParts, linkedinUrl } = toCvView(cv, null);
+
+// Title and description come from the CV content, the single source of truth.
+export const metadata: Metadata = {
+  title: `${cv.name} — ${cv.role}`,
+  description: `${cv.name}, ${cv.role}. An interactive CV: ask it questions, check the fit with your role, see how it was built.`,
+};
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (

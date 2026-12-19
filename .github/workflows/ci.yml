@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -40,6 +41,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
@@ -70,12 +73,68 @@ jobs:
         env:
           DATABASE_URL: postgresql://app:app_test_password@localhost:5432/app_test
           DIRECT_URL: postgresql://app:app_test_password@localhost:5432/app_test
-        run: pnpm test
+        run: >
+          pnpm test --coverage
+          --coverage.reporter=json-summary --coverage.reporter=text-summary
+          --coverage.reportsDirectory=reports/coverage
+          --reporter=default --reporter=json --outputFile.json=reports/vitest.json
 
       - name: Production Build
         env:
           SKIP_ENV_VALIDATION: "1"
         run: pnpm build
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: test-reports
+          path: |
+            reports/vitest.json
+            reports/coverage/coverage-summary.json
+          if-no-files-found: error
+          retention-days: 7
+
+  lighthouse:
+    name: Lighthouse CI (4 categories >= 95)
+    runs-on: ubuntu-latest
+    needs: [quality]
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Production Build
+        env:
+          SKIP_ENV_VALIDATION: "1"
+        run: pnpm build
+
+      - name: Lighthouse CI
+        run: pnpm dlx @lhci/cli@0.18.0 autorun
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/lhr-*.json
+          if-no-files-found: error
+          retention-days: 7
 
   e2e:
     name: Playwright E2E
@@ -129,6 +188,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
@@ -153,6 +214,24 @@ jobs:
           --config p/secrets
           --error /src
 
+      # The whole history, not only the working tree: a secret removed in a later commit is still public.
+      - name: Secret scan of the full git history (gitleaks)
+        run: |
+          mkdir -p reports
+          docker run --rm -v "${{ github.workspace }}:/repo" \
+          ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+          detect --source /repo --redact --exit-code 1 \
+          --report-format json --report-path /repo/reports/secrets.json
+
+      - name: Upload secrets report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: secrets-report
+          path: reports/secrets.json
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Vulnerability, Secret & Misconfig Scan (Trivy FS)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -171,3 +250,128 @@ jobs:
       - name: Agent Configuration Security Audit (AgentShield)
         if: hashFiles('.claude/**', 'CLAUDE.md', 'AGENTS.md', '.mcp.json') != ''
         run: pnpm exec agentshield scan --path "." --supply-chain
+
+  metrics:
+    name: Build metrics
+    runs-on: ubuntu-latest
+    needs: [quality, e2e, lighthouse, security]
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Download the reports of this run
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: ci-reports
+
+      - name: Write build-metrics.json from the reports
+        run: >
+          node scripts/ci/write-build-metrics.ts
+          --vitest ci-reports/test-reports/vitest.json
+          --coverage ci-reports/test-reports/coverage/coverage-summary.json
+          --lighthouse ci-reports/lighthouse-reports
+          --secrets ci-reports/secrets-report/secrets.json
+          --out build-metrics.json
+
+      - name: Upload build-metrics.json
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: build-metrics
+          path: build-metrics.json
+          if-no-files-found: error
+          retention-days: 30
+
+  evals:
+    name: Evals with the real model (main only)
+    runs-on: ubuntu-latest
+    needs: [quality]
+    # Costs money and uses a secret: never on pull requests (forks included).
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Ask adversarial evals
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: pnpm eval:ask
+
+  deploy:
+    name: Deploy to production (Vercel CLI)
+    runs-on: ubuntu-latest
+    needs: [quality, e2e, lighthouse, security, metrics, evals]
+    # Only the main branch, and only once the owner has configured Vercel (repository variable
+    # DEPLOY_ENABLED=true plus the secrets listed in docs/04-specs/tasks/e05-us04-tasks.md).
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    environment: production
+    concurrency:
+      group: production
+      cancel-in-progress: true
+    timeout-minutes: 15
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Download build-metrics.json
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: build-metrics
+
+      - name: Apply database migrations (backward compatible, before the deploy)
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+        run: pnpm db:migrate
+
+      - name: Pull Vercel environment
+        run: pnpm dlx vercel@69.5.1 pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      - name: Build for production
+        env:
+          # Fails the build without the `launch` tag or on a shallow clone (issue #66).
+          REQUIRE_LAUNCH_TAG: "true"
+        run: pnpm dlx vercel@69.5.1 build --prod --token="$VERCEL_TOKEN"
+
+      - name: Deploy the prebuilt output
+        run: pnpm dlx vercel@69.5.1 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
