@@ -3,13 +3,13 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ViewMode } from "@/modules/profile/application/cv-view";
 import { track } from "@/shared/analytics/track";
+import { useIsClient } from "../../_shared/use-is-client";
 import {
   anchorTarget,
   canonicalSearch,
   nextViewState,
   resolveInitialView,
 } from "../_lib/view-state";
-import { useIsClient } from "./use-is-client";
 
 const HIGHLIGHT_CLASS = "bg-bg-subtle";
 const HIGHLIGHT_MS = 2000;

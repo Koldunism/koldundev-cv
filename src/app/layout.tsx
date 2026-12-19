@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { toCvView } from "@/modules/profile/application/cv-view";
 import { loadCv } from "@/modules/profile/infrastructure/load-cv";
-import { ContactProvider } from "./(cv)/_components/contact-context";
+import { ContactProvider } from "./_shared/contact-context";
 import { newsreader, plexMono } from "./fonts";
 import "./globals.css";
 import "./print.css";

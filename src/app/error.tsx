@@ -1,8 +1,8 @@
 "use client";
 
-import { ContactActions } from "./(cv)/_components/contact-actions";
-import { useContact } from "./(cv)/_components/contact-context";
-import { actionClass, ErrorPageShell } from "./(cv)/_components/error-page-shell";
+import { ContactActions } from "./_shared/contact-actions";
+import { useContact } from "./_shared/contact-context";
+import { actionClass, ErrorPageShell } from "./_shared/error-page-shell";
 
 /**
  * Deliberately ignores `error`: its message, digest and stack can name internal paths or

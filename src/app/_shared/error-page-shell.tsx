@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { outlineButtonInteractive } from "./button-styles";
 
 /** Shared frame of the 404 and error pages: one `h1` in the document style, then actions. */
 export function ErrorPageShell({ title, children }: { title: string; children: ReactNode }) {
@@ -13,5 +14,4 @@ export function ErrorPageShell({ title, children }: { title: string; children: R
   );
 }
 
-export const actionClass =
-  "inline-flex min-h-11 items-center rounded-sm border border-border-strong px-4 font-mono text-ui text-text-primary hover:bg-bg-subtle md:min-h-10";
+export const actionClass = outlineButtonInteractive;

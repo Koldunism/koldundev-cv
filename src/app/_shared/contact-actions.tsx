@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { track } from "@/shared/analytics/track";
-import { assembleEmail, type EmailParts, mailtoHref } from "../_lib/email";
+import { outlineButton, outlineButtonInteractive } from "./button-styles";
+import { assembleEmail, type EmailParts, mailtoHref } from "./email";
 import { useIsClient } from "./use-is-client";
 
 const FEEDBACK_MS = 2000;
 
-const base =
-  "inline-flex min-h-11 items-center rounded-sm border border-border-strong px-4 font-mono text-ui text-text-primary md:min-h-10";
-const interactive = `${base} hover:bg-bg-subtle`;
+const base = outlineButton;
+const interactive = outlineButtonInteractive;
 
 type ContactActionsProps = { emailParts: EmailParts; linkedinUrl: string };
 

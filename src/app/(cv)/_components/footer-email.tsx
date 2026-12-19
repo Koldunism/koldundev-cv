@@ -1,7 +1,7 @@
 "use client";
 
-import { assembleEmail, type EmailParts } from "../_lib/email";
-import { useIsClient } from "./use-is-client";
+import { assembleEmail, type EmailParts } from "../../_shared/email";
+import { useIsClient } from "../../_shared/use-is-client";
 
 /**
  * The address as selectable text, so a printed copy carries it too. Assembled in the browser

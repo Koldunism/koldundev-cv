@@ -63,15 +63,19 @@ test.describe("error boundary", () => {
     }
   });
 
-  test("Reload is idempotent: it tries again and lands on the fallback again", async ({ page }) => {
+  test("Reload re-renders the page: the second attempt succeeds and the fallback goes away", async ({
+    page,
+  }) => {
     await page.goto("/e2e-boom");
-    const reload = page.getByRole("button", { name: "Reload" });
-
-    await reload.click();
-    await reload.click();
-
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Something broke on this page.",
+    );
+
+    await page.getByRole("button", { name: "Reload" }).click();
+
+    await expect(page.getByText("Recovered after retry.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Something broke on this page." })).toHaveCount(
+      0,
     );
   });
 });

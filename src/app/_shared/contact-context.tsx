@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, type ReactNode, useContext } from "react";
-import type { EmailParts } from "../_lib/email";
+import type { EmailParts } from "./email";
 
 type Contact = { emailParts: EmailParts; linkedinUrl: string };
 

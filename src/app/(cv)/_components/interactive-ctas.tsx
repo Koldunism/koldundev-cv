@@ -1,10 +1,11 @@
 "use client";
 
-import { useIsClient } from "./use-is-client";
+import { outlineButton } from "../../_shared/button-styles";
+import { useIsClient } from "../../_shared/use-is-client";
 
 const base = "inline-flex min-h-11 items-center rounded-sm px-4 font-mono text-ui md:min-h-10";
 const primary = `${base} bg-text-primary text-on-ink`;
-const secondary = `${base} border border-border-strong text-text-primary`;
+const secondary = outlineButton;
 
 /**
  * Real buttons exist only in the browser: without JavaScript they would do nothing. The panels
