@@ -35,7 +35,7 @@ export function DeepView({ view }: { view: CvView }) {
             <article
               key={item.id}
               id={item.id}
-              className="grid scroll-mt-8 gap-2 border-t border-border-default pt-6 md:grid-cols-[120px_1fr] md:gap-6"
+              className="grid scroll-mt-8 motion-safe:transition-colors gap-2 border-t border-border-default pt-6 md:grid-cols-[120px_1fr] md:gap-6"
             >
               <p className="font-mono text-meta text-text-muted">{item.period}</p>
               <div className="flex min-w-0 flex-col gap-3">
@@ -75,7 +75,7 @@ export function DeepView({ view }: { view: CvView }) {
             <article
               key={item.id}
               id={item.id}
-              className="grid scroll-mt-8 gap-2 border-t border-border-default pt-6 md:grid-cols-[120px_1fr] md:gap-6"
+              className="grid scroll-mt-8 motion-safe:transition-colors gap-2 border-t border-border-default pt-6 md:grid-cols-[120px_1fr] md:gap-6"
             >
               <p className="font-mono text-meta text-text-muted">{item.period}</p>
               <div className="flex min-w-0 flex-col gap-1">
@@ -96,7 +96,11 @@ export function DeepView({ view }: { view: CvView }) {
       body: (
         <dl className="grid gap-x-12 gap-y-6 md:grid-cols-2">
           {view.stack.map((group) => (
-            <div key={group.id} id={group.id} className="flex scroll-mt-8 flex-col gap-1">
+            <div
+              key={group.id}
+              id={group.id}
+              className="flex scroll-mt-8 motion-safe:transition-colors flex-col gap-1"
+            >
               <dt className="font-mono text-meta uppercase text-text-muted">{group.group}</dt>
               <dd className="font-serif text-body">{group.items.join(" · ")}</dd>
             </div>
@@ -125,7 +129,11 @@ export function DeepView({ view }: { view: CvView }) {
             body: (
               <ul className="flex flex-col gap-4 font-serif text-body">
                 {view.certifications.map((item) => (
-                  <li key={item.id} id={item.id} className="scroll-mt-8">
+                  <li
+                    key={item.id}
+                    id={item.id}
+                    className="scroll-mt-8 motion-safe:transition-colors"
+                  >
                     {item.name} · {item.issuer} · {item.date}
                   </li>
                 ))}
@@ -143,7 +151,7 @@ export function DeepView({ view }: { view: CvView }) {
           key={section.key}
           id={`s${index + 1}`}
           aria-labelledby={`${section.key}-heading`}
-          className="flex scroll-mt-8 flex-col gap-6"
+          className="flex scroll-mt-8 motion-safe:transition-colors flex-col gap-6"
         >
           <SectionHeading n={index + 1} id={section.key} title={section.title} />
           {section.body}

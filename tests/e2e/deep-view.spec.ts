@@ -75,3 +75,144 @@ test.describe("deep view: static HTML (US-03 T01)", () => {
     );
   });
 });
+
+const deepPanel = (page: import("@playwright/test").Page) =>
+  page.locator('[data-view-panel="deep"]');
+const summaryPanel = (page: import("@playwright/test").Page) =>
+  page.locator('[data-view-panel="summary"]');
+
+test.describe("view toggle (US-03 T02)", () => {
+  test("clicking Deep dive switches in place: URL, aria-pressed, no navigation, no new history entry", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const deepButton = page.getByRole("button", { name: "Deep dive" });
+    await expect(page.getByRole("button", { name: "30-second view" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    const before = await page.evaluate(() => ({
+      origin: performance.timeOrigin,
+      history: window.history.length,
+    }));
+    await deepButton.click();
+
+    await expect(deepButton).toHaveAttribute("aria-pressed", "true");
+    await expect(page).toHaveURL(/\/\?view=deep$/);
+    await expect(deepPanel(page)).toBeVisible();
+    await expect(summaryPanel(page)).toBeHidden();
+
+    const after = await page.evaluate(() => ({
+      origin: performance.timeOrigin,
+      history: window.history.length,
+    }));
+    expect(after.origin).toBe(before.origin); // same document: no reload
+    expect(after.history).toBe(before.history); // replaceState, not pushState
+  });
+
+  test("going back to the 30-second view restores the bare URL", async ({ page }) => {
+    await page.goto("/?view=deep");
+    await expect(deepPanel(page)).toBeVisible();
+    await page.getByRole("button", { name: "30-second view" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(summaryPanel(page)).toBeVisible();
+    await expect(deepPanel(page)).toBeHidden();
+  });
+
+  test("/?view=deep#exp-santander shows the deep view, scrolls to the section and highlights it for 2 s", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+    page.on("pageerror", (error) => errors.push(String(error)));
+
+    await page.goto("/?view=deep#exp-santander");
+    const section = page.locator("#exp-santander");
+
+    await expect(deepPanel(page)).toBeVisible();
+    await expect(section).toHaveClass(/bg-bg-subtle/);
+    await expect(section).toBeInViewport(); // not hidden behind anything
+    await expect(section).not.toHaveClass(/bg-bg-subtle/, { timeout: 5000 });
+    expect(errors, "no console errors or hydration mismatches").toEqual([]);
+  });
+
+  test("/?view=deep#exp-no-existe shows the deep view from the top, with no highlight", async ({
+    page,
+  }) => {
+    await page.goto("/?view=deep#exp-no-existe");
+    await expect(deepPanel(page)).toBeVisible();
+    await expect(page.locator(".bg-bg-subtle")).toHaveCount(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  test("/?view=foo shows the summary and normalizes the URL to /", async ({ page }) => {
+    await page.goto("/?view=foo");
+    await expect(page.getByRole("button", { name: "30-second view" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page).toHaveURL(/\/$/);
+    await expect(summaryPanel(page)).toBeVisible();
+  });
+
+  test("a [n] reference in the summary opens the deep view at its section", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Deep dive" })).toBeVisible(); // hydrated
+    await page.getByRole("link", { name: "Evidence for highlight 1" }).click();
+
+    await expect(deepPanel(page)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Deep dive" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page).toHaveURL(/\/\?view=deep#exp-ubix$/);
+    await expect(page.locator("#exp-ubix")).toBeInViewport();
+  });
+
+  test("keyboard: Tab to Deep dive, Space switches, and the focus ring is 2px", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const deepButton = page.getByRole("button", { name: "Deep dive" });
+    await expect(deepButton).toBeVisible(); // hydrated
+
+    // skip link → 30-second view → Deep dive
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
+    await expect(deepButton).toBeFocused();
+    await expect(deepButton).toHaveCSS("outline-width", "2px");
+    await expect(deepButton).toHaveCSS("outline-style", "solid");
+
+    await page.keyboard.press("Space");
+    await expect(deepButton).toHaveAttribute("aria-pressed", "true");
+    await expect(deepPanel(page)).toBeVisible();
+  });
+
+  test("5 quick alternating clicks end in the state of the last one", async ({ page }) => {
+    await page.goto("/");
+    const deepButton = page.getByRole("button", { name: "Deep dive" });
+    const summaryButton = page.getByRole("button", { name: "30-second view" });
+    await expect(deepButton).toBeVisible();
+
+    await deepButton.click();
+    await summaryButton.click();
+    await deepButton.click();
+    await summaryButton.click();
+    await deepButton.click();
+
+    await expect(deepButton).toHaveAttribute("aria-pressed", "true");
+    await expect(summaryButton).toHaveAttribute("aria-pressed", "false");
+    await expect(page).toHaveURL(/\/\?view=deep$/);
+    await expect(deepPanel(page)).toBeVisible();
+    await expect(summaryPanel(page)).toBeHidden();
+  });
+
+  test("clicking the option that is already active changes nothing", async ({ page }) => {
+    await page.goto("/");
+    const summaryButton = page.getByRole("button", { name: "30-second view" });
+    await expect(summaryButton).toBeVisible();
+    await summaryButton.click();
+    await expect(summaryButton).toHaveAttribute("aria-pressed", "true");
+    await expect(page).toHaveURL(/\/$/);
+  });
+});

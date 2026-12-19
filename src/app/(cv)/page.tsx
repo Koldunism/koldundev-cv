@@ -7,6 +7,7 @@ import { DeepView } from "./_components/deep-view";
 import { DocMeta } from "./_components/doc-meta";
 import { PrimaryCtas } from "./_components/primary-ctas";
 import { SummaryView } from "./_components/summary-view";
+import { ViewToggle } from "./_components/view-toggle";
 
 // The page must stay static: any dynamic API use fails `pnpm build` instead of silently
 // turning the page into a per-request render.
@@ -30,14 +31,13 @@ export default function HomePage() {
         <DocMeta rev={rev} availability={view.availability} />
         <article className="flex flex-col gap-12 py-12 md:py-16 xl:gap-16">
           <CvHeader view={view} />
-          {/* Both views are in the static HTML. The deep panel is marked inactive until the
-              visitor asks for it; without JavaScript both stay visible (see globals.css). */}
-          <div data-view-panel="summary">
-            <SummaryView view={view} />
-          </div>
-          <div data-view-panel="deep" data-inactive="">
-            <DeepView view={view} />
-          </div>
+          {/* Both views are in the static HTML; ViewToggle only decides which one shows. Without
+              JavaScript both stay visible (see globals.css). */}
+          <ViewToggle
+            sectionIds={view.sectionIds}
+            summary={<SummaryView view={view} />}
+            deep={<DeepView view={view} />}
+          />
           <PrimaryCtas view={view} />
         </article>
       </main>
