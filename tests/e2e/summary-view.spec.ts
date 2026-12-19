@@ -35,9 +35,8 @@ test.describe("summary view (US-02)", () => {
     await page.goto("/");
 
     await expect(page.getByText(/^DOC JGP-CV · rev \d{4}\.\d{2}$/)).toBeVisible();
-    await expect(page.getByText("Barcelona", { exact: true })).toBeVisible();
-    // The offset is never hardcoded: it drifts with DST (the timezone widget derives it).
-    await expect(page.getByText(/UTC[+-]\d/)).toHaveCount(0);
+    // The header strip never prints an offset: it drifts with DST (the timezone widget derives it).
+    await expect(page.getByText(/^DOC JGP-CV/).locator("xpath=..")).not.toContainText(/UTC[+-]\d/);
 
     const highlights = page.getByRole("list").filter({ hasText: "[1]" }).getByRole("listitem");
     await expect(highlights).toHaveCount(3);

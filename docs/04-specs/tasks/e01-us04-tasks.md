@@ -39,11 +39,11 @@ graph LR
 ### E01-US04-T02: Construir el TimezoneWidget sin cambio de layout
 - **Modelo:** `[Sonnet]` · **Skill:** `/ui-builder` · **Depende de:** E01-US04-T01, E01-US02-T03
 - **Archivos:** `timezone-widget.tsx`, `summary-view.tsx` (modificar), `timezone-widget.spec.ts`
-- **Especificación:** render del servidor = "Barcelona (UTC+1)" en un contenedor de `min-height` fijo; tras hidratar, `describeAvailability(new Date(), Intl…timeZone)` y `setInterval` 60 s con limpieza. Nada se guarda ni se envía (sin `track`).
+- **Especificación:** render del servidor = solo la ciudad ("Barcelona"; sin offset, que depende del DST) en un contenedor de `min-height` fijo; tras hidratar, `describeAvailability(new Date(), Intl…timeZone)` y `setInterval` 60 s con limpieza. Nada se guarda ni se envía (sin `track`).
 - **Tests obligatorios (E2E):**
   - [ ] `timezoneId: 'America/New_York'` + reloj fijado (`page.clock`) → texto del escenario 1
   - [ ] `timezoneId: 'Europe/Madrid'` → "Same timezone"
-  - [ ] JS deshabilitado → "Barcelona (UTC+1)" sin hora
+  - [ ] JS deshabilitado → solo "Barcelona", sin hora ni offset
   - [ ] Alto del contenedor igual antes y después de hidratar
   - [ ] Avanzar el reloj 60 s actualiza la hora
 - **Verificación (PowerShell):** `pnpm build; if ($?) { pnpm playwright test tests/e2e/timezone-widget.spec.ts }`

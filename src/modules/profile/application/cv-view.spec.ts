@@ -86,6 +86,7 @@ describe("toCvView", () => {
       "sectionIds",
       "stack",
       "summary",
+      "timezone",
     ]);
   });
 
