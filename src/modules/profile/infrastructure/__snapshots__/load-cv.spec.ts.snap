@@ -1,0 +1,257 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`loadCv > is deterministic (same content, same serialized object) 1`] = `
+"{
+  "name": "Juan Gabriel Palermo",
+  "role": "Software & Product Engineer · AI-first",
+  "summary": "Software engineer with 7+ years building REST APIs, microservices and full-stack web products with Node.js, TypeScript, PostgreSQL, MongoDB and React. Lead Software Engineer at UBIX, leading 3 developers through the modernization of a high-traffic WordPress monolith. Built Santander Argentina's first public APIs. Works AI-first.",
+  "contact": {
+    "email": "koldundev@gmail.com",
+    "linkedinUrl": "https://www.linkedin.com/in/juan-gabriel-palermo"
+  },
+  "experience": [
+    {
+      "id": "exp-ubix",
+      "company": "UBIX Now",
+      "title": "Lead Software Engineer",
+      "start": "2024-06",
+      "end": null,
+      "location": "New York, United States · Remote",
+      "bullets": [
+        "Hired to professionalize a previously informal development environment: agile methodology, structured workflows and engineering best practices.",
+        "Manages a team of 3 developers through technical leadership, task delegation and ongoing mentorship.",
+        "Optimized a high-traffic legacy PHP monolith on WordPress, significantly improving concurrency handling and system stability.",
+        "Drives a long-term architectural transformation, decomposing the monolith into modular components and microservices.",
+        "Leads the move from on-premise servers to AWS, designing the cloud migration strategy."
+      ],
+      "tech": [
+        "PHP",
+        "WordPress",
+        "PostgreSQL",
+        "Kinsta",
+        "DDD",
+        "Git"
+      ],
+      "note": "Started as a freelance contract in 2024, then joined full-time"
+    },
+    {
+      "id": "exp-santander",
+      "company": "Santander Tecnología Argentina",
+      "title": "Software Engineer",
+      "start": "2022-02",
+      "end": "2025-04",
+      "location": "Argentina",
+      "bullets": [
+        "Led the integration of QR code payments for digital wallets, strengthening the bank's position in the payments market.",
+        "Developed Santander Argentina's first public APIs, enabling integration with external partners.",
+        "Led the transition of legacy monolithic systems to a microservices architecture.",
+        "Delivered data migration and synchronization between mainframe and midrange databases using message queues and event-driven architecture.",
+        "Redefined system architectures to scale and stay maintainable without adding complexity."
+      ],
+      "tech": [
+        "Node.js",
+        "TypeScript",
+        "Fastify",
+        "Docker",
+        "PostgreSQL",
+        "MongoDB",
+        "OpenShift",
+        "Swagger",
+        "DDD",
+        "Git"
+      ]
+    },
+    {
+      "id": "exp-codem-ipsum",
+      "company": "Codem Ipsum",
+      "title": "Co-founder & Full-Stack Engineer",
+      "start": "2020-05",
+      "end": "2024-01",
+      "location": "Buenos Aires, Argentina",
+      "bullets": [
+        "Built and maintained full-stack web applications with Node.js and TypeScript on the backend and React on the frontend.",
+        "Designed and implemented RESTful APIs between client applications and server-side logic.",
+        "Optimized database access with TypeORM and PostgreSQL, improving query performance and data integrity.",
+        "Containerized applications with Docker for consistent environments and simpler deployments."
+      ],
+      "tech": [
+        "Node.js",
+        "TypeScript",
+        "Express.js",
+        "TypeORM",
+        "PostgreSQL",
+        "React",
+        "Docker",
+        "Git"
+      ],
+      "note": "Freelance studio run with two partners alongside full-time roles"
+    },
+    {
+      "id": "exp-axoft",
+      "company": "Axoft",
+      "title": "Software Developer",
+      "start": "2020-01",
+      "end": "2022-02",
+      "location": "Buenos Aires Province, Argentina",
+      "bullets": [
+        "Developed and maintained enterprise software with .NET C# and MVC architecture.",
+        "Built and optimized RESTful APIs for data exchange between client and server applications.",
+        "Implemented responsive web interfaces with JavaScript, HTML, CSS and Bootstrap.",
+        "Managed data persistence with Entity Framework and MS SQL Server.",
+        "Contributed to the design and development of microservices."
+      ],
+      "tech": [
+        ".NET C#",
+        "MVC",
+        "JavaScript",
+        "HTML",
+        "CSS",
+        "Bootstrap",
+        "Entity Framework",
+        "MS SQL Server",
+        "Git"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "edu-master-ai",
+      "institution": "Universidad Isabel I",
+      "degree": "Master in AI-Assisted Software Development",
+      "status": "in-progress",
+      "start": "2026-03",
+      "end": "2027-03"
+    },
+    {
+      "id": "edu-utn",
+      "institution": "Universidad Tecnológica Nacional",
+      "degree": "Higher Technical Degree in Computer Software Engineering",
+      "status": "not-completed",
+      "start": "2020-03",
+      "end": "2023-12"
+    }
+  ],
+  "skills": [
+    {
+      "id": "skills-backend",
+      "group": "Backend",
+      "items": [
+        "Node.js",
+        "TypeScript",
+        "NestJS",
+        "Fastify",
+        "Express.js",
+        "PHP",
+        ".NET C#"
+      ]
+    },
+    {
+      "id": "skills-architecture",
+      "group": "Architecture",
+      "items": [
+        "Clean Architecture",
+        "Hexagonal Architecture",
+        "Domain-Driven Design",
+        "Event-Driven Architecture",
+        "Microservices",
+        "REST APIs"
+      ]
+    },
+    {
+      "id": "skills-data",
+      "group": "Data",
+      "items": [
+        "PostgreSQL",
+        "MongoDB",
+        "MS SQL Server",
+        "TypeORM",
+        "Entity Framework",
+        "Message queues"
+      ]
+    },
+    {
+      "id": "skills-frontend",
+      "group": "Frontend",
+      "items": [
+        "React",
+        "JavaScript",
+        "HTML",
+        "CSS",
+        "WordPress"
+      ]
+    },
+    {
+      "id": "skills-tooling",
+      "group": "Tooling & delivery",
+      "items": [
+        "Docker",
+        "OpenShift",
+        "Git",
+        "Jest",
+        "Swagger"
+      ]
+    },
+    {
+      "id": "skills-ai",
+      "group": "AI-first engineering",
+      "items": [
+        "AI-assisted software development",
+        "Claude Code"
+      ]
+    }
+  ],
+  "languages": [
+    {
+      "name": "Spanish",
+      "level": "Native"
+    },
+    {
+      "name": "English",
+      "level": "C1"
+    }
+  ],
+  "certifications": [],
+  "impactStats": [
+    {
+      "kind": "static",
+      "id": "stat-years",
+      "figure": "7+",
+      "caption": "years building software"
+    },
+    {
+      "kind": "static",
+      "id": "stat-team",
+      "figure": "3",
+      "caption": "developers led at UBIX"
+    },
+    {
+      "kind": "static",
+      "id": "stat-first-apis",
+      "figure": "1st",
+      "caption": "public APIs at Santander Argentina"
+    },
+    {
+      "kind": "build-hours",
+      "id": "stat-build"
+    }
+  ],
+  "highlights": [
+    {
+      "id": "hl-ubix-modernization",
+      "text": "Leads 3 developers modernizing a high-traffic WordPress monolith at UBIX.",
+      "sectionId": "exp-ubix"
+    },
+    {
+      "id": "hl-santander-public-apis",
+      "text": "Built Santander Argentina's first public APIs for external partners.",
+      "sectionId": "exp-santander"
+    },
+    {
+      "id": "hl-santander-qr",
+      "text": "Led QR code payments for digital wallets at Santander.",
+      "sectionId": "exp-santander"
+    }
+  ],
+  "availability": "Open to remote roles worldwide or hybrid roles in Barcelona."
+}"
+`;
