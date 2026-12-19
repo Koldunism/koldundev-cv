@@ -79,6 +79,18 @@ export function ViewToggle({ summary, deep, sectionIds }: ViewToggleProps) {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, [ids, applyMode]);
 
+  // Back/forward: the entry we land on carries its own URL, so the mode follows it. Not a user
+  // action on the toggle, so no telemetry event; the browser restores the scroll position.
+  useEffect(() => {
+    function onPopState() {
+      const state = resolveInitialView(window.location.search, window.location.hash, ids);
+      applyMode(state.mode);
+      setTarget(null);
+    }
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [ids, applyMode]);
+
   // Once the deep panel is visible: scroll to the section and highlight it for 2 s.
   useEffect(() => {
     if (target === null || mode !== "deep") return;

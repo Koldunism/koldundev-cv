@@ -1,4 +1,4 @@
-import type { CvContent } from "../domain/cv-content.schema";
+import { type CvContent, citableIdsOf } from "../domain/cv-content.schema";
 import { formatMonth, formatPeriod } from "./format-period";
 
 export type ViewMode = "summary" | "deep";
@@ -105,8 +105,6 @@ export function toCvView(cv: CvContent, build: BuildStat | null): CvView {
       issuer: item.issuer,
       date: formatMonth(item.date),
     })),
-    sectionIds: [cv.experience, cv.education, cv.skills, cv.certifications]
-      .flat()
-      .map((item) => item.id),
+    sectionIds: citableIdsOf(cv),
   };
 }
