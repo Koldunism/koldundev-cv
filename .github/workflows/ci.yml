@@ -337,7 +337,7 @@ jobs:
     needs: [quality, e2e, lighthouse, security, metrics, evals]
     # Only the main branch, and only once the owner has configured Vercel (repository variable
     # DEPLOY_ENABLED=true plus the secrets listed in docs/04-specs/tasks/e05-us04-tasks.md).
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     environment: production
     concurrency:
       group: production
