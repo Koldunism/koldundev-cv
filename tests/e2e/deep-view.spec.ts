@@ -81,6 +81,28 @@ test.describe("deep view: static HTML (US-03 T01)", () => {
   });
 });
 
+test.describe("deep view: date column", () => {
+  for (const width of [768, 1024, 1280]) {
+    test(`every period fits on one line at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      await revealDeepPanel(page);
+
+      const lines = await deepPanel(page)
+        .getByText(/^[A-Z][a-z]{2} \d{4}( – (Present|[A-Z][a-z]{2} \d{4}))?$/)
+        .evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+          }),
+        );
+      expect(lines.length, "periods found").toBeGreaterThan(0);
+      expect(lines.every((count) => count === 1)).toBe(true);
+    });
+  }
+});
+
 test.describe("view toggle (US-03 T02)", () => {
   test("clicking Deep dive switches in place: URL, aria-pressed, no navigation, no new history entry", async ({
     page,

@@ -35,7 +35,7 @@ export function DeepView({ view }: { view: CvView }) {
             <article
               key={item.id}
               id={item.id}
-              className="grid scroll-mt-8 motion-safe:transition-colors gap-2 border-t border-border-default pt-6 md:grid-cols-[120px_1fr] md:gap-6"
+              className="grid scroll-mt-8 motion-safe:transition-colors gap-2 border-t border-border-default pt-6 md:grid-cols-[11rem_1fr] md:gap-6"
             >
               <p className="font-mono text-meta text-text-muted">{item.period}</p>
               <div className="flex min-w-0 flex-col gap-3">
@@ -75,7 +75,7 @@ export function DeepView({ view }: { view: CvView }) {
             <article
               key={item.id}
               id={item.id}
-              className="grid scroll-mt-8 motion-safe:transition-colors gap-2 border-t border-border-default pt-6 md:grid-cols-[120px_1fr] md:gap-6"
+              className="grid scroll-mt-8 motion-safe:transition-colors gap-2 border-t border-border-default pt-6 md:grid-cols-[11rem_1fr] md:gap-6"
             >
               <p className="font-mono text-meta text-text-muted">{item.period}</p>
               <div className="flex min-w-0 flex-col gap-1">
