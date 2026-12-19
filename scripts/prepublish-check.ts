@@ -62,6 +62,11 @@ const ALLOWED_PERSONAL_DATA: { file: RegExp; checks: string[]; reason: string }[
     reason: "synthetic numbers that test the phone guard",
   },
   {
+    file: /^scripts\/prepublish-check\.spec\.ts$/,
+    checks: ["phone-like-number", "personal-email"],
+    reason: "synthetic samples that test this very check",
+  },
+  {
     file: /^docs\/04-specs\/tasks\/e01-us01-tasks\.md$/,
     checks: ["phone-like-number"],
     reason: "masked example of the phone guard test",
