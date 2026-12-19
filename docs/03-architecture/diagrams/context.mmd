@@ -1,0 +1,8 @@
+flowchart LR
+  V[Interviewer browser] -->|static HTML/CSS + small JS| Web[Next.js on Vercel<br/>SSG pages + 2 Route Handlers]
+  V -->|cookieless events| PH[(PostHog EU)]
+  Web -->|/api/ask stream · /api/job-fit| AI[Claude API<br/>Citations · Structured Outputs]
+  Web -->|rate limit + question log| DB[(Neon PostgreSQL<br/>Drizzle)]
+  GH[GitHub Actions] -->|tests · Lighthouse · secrets scan<br/>build-metrics.json| Web
+  Repo[(Public repo<br/>cv content + docs/)] --> GH
+  Owner[Owner CLI] -->|read logs| DB

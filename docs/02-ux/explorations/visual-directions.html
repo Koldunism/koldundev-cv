@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>koldundev-cv — Visual directions (exploration)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Inter+Tight:wght@400;600;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,sans-serif;background:#e9e9e6;color:#111;padding:32px 16px 64px}
+  .intro{max-width:1100px;margin:0 auto 32px}
+  .intro h1{font-size:22px;margin-bottom:6px}
+  .intro p{color:#444;font-size:14px;line-height:1.5}
+  .dir{max-width:1100px;margin:0 auto 48px}
+  .label{display:flex;gap:12px;align-items:baseline;margin-bottom:10px;font-size:14px}
+  .label b{font-size:18px}
+  .label span{color:#555}
+  .frame{border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+  .why{font-size:13px;color:#333;line-height:1.5;margin-top:10px;max-width:900px}
+
+  /* ===== A — Technical Spec / RFC ===== */
+  .a{background:#FAFAF7;color:#17171B;padding:56px 64px;display:grid;grid-template-columns:1fr 240px;gap:48px;font-family:'Newsreader',serif}
+  .a .meta{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5C5C66;letter-spacing:.02em;display:flex;gap:24px;border-bottom:1px solid #D9D9D2;padding-bottom:14px;margin-bottom:36px}
+  .a .meta em{font-style:normal;color:#B4370C}
+  .a h2{font-size:56px;font-weight:600;line-height:1.02;letter-spacing:-.02em}
+  .a .role{font-size:24px;font-style:italic;margin:10px 0 28px;color:#3A3A42}
+  .a .lead{font-size:19px;line-height:1.55;max-width:60ch}
+  .a .lead sup{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#B4370C}
+  .a .sec{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#B4370C;margin:36px 0 8px;letter-spacing:.06em}
+  .a .row{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:14px 0;border-top:1px solid #E4E4DE;font-size:17px;line-height:1.45}
+  .a .row .d{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5C5C66;padding-top:4px}
+  .a aside{font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.6;color:#3A3A42;border-left:1px solid #D9D9D2;padding-left:20px}
+  .a aside .n{color:#B4370C}
+  .a aside .ask{margin-top:28px;border:1px solid #17171B;padding:12px;background:#fff}
+  .a aside .ask b{display:block;font-family:'Newsreader',serif;font-size:16px;margin-bottom:6px;color:#17171B}
+  .a aside .ask .q{color:#5C5C66}
+  .a aside .ask .r{margin-top:8px;color:#17171B}
+
+  /* ===== B — Engineering Changelog / Blueprint ===== */
+  .b{background:#F4F6F8;background-image:linear-gradient(#E3E8EE 1px,transparent 1px),linear-gradient(90deg,#E3E8EE 1px,transparent 1px);background-size:24px 24px;color:#0F1720;padding:48px 56px;font-family:'IBM Plex Sans',sans-serif}
+  .b .top{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:12px;color:#475467;margin-bottom:40px}
+  .b .top .ok{color:#0B6B3A}
+  .b h2{font-size:48px;font-weight:600;letter-spacing:-.02em}
+  .b .role{font-family:'JetBrains Mono',monospace;font-size:15px;color:#1D4ED8;margin:8px 0 24px}
+  .b .stats{display:flex;gap:12px;margin-bottom:36px;flex-wrap:wrap}
+  .b .stat{background:#fff;border:1px solid #CBD5E1;padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#475467}
+  .b .stat b{display:block;font-family:'IBM Plex Sans';font-size:22px;color:#0F1720}
+  .b .log{background:#fff;border:1px solid #CBD5E1}
+  .b .commit{display:grid;grid-template-columns:90px 160px 1fr;gap:16px;padding:14px 18px;border-top:1px solid #E2E8F0;font-size:15px;line-height:1.45}
+  .b .commit:first-child{border-top:0}
+  .b .commit .h{font-family:'JetBrains Mono',monospace;font-size:12px;color:#1D4ED8}
+  .b .commit .t{font-family:'JetBrains Mono',monospace;font-size:12px;color:#475467}
+  .b .tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;border:1px solid #1D4ED8;color:#1D4ED8;padding:1px 6px;margin-left:6px}
+
+  /* ===== C — Swiss bold typographic ===== */
+  .c{background:#0E0E0E;color:#F2F2EE;padding:48px 56px;font-family:'Inter Tight',sans-serif}
+  .c .top{display:flex;justify-content:space-between;font-size:13px;color:#A3A39C;border-bottom:1px solid #2A2A2A;padding-bottom:14px}
+  .c .top i{font-style:normal;color:#C6F432}
+  .c h2{font-size:104px;font-weight:800;line-height:.9;letter-spacing:-.045em;margin:36px 0 18px}
+  .c .role{font-size:22px;color:#C6F432;font-weight:600}
+  .c .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:40px;border-top:1px solid #2A2A2A}
+  .c .cell{padding:18px 18px 18px 0;border-right:1px solid #2A2A2A}
+  .c .cell:last-child{border-right:0}
+  .c .cell b{display:block;font-size:56px;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .c .cell span{font-size:13px;color:#A3A39C;line-height:1.4;display:block;margin-top:8px}
+  .c .ask{margin-top:36px;display:flex;align-items:center;gap:14px;border:1px solid #F2F2EE;padding:14px 18px;font-size:16px}
+  .c .ask b{background:#C6F432;color:#0E0E0E;padding:4px 10px;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>koldundev-cv · 3 visual directions</h1>
+  <p>Exploration only — same real content in each, so you judge the visual language, not the copy. Pick one (or a mix: "A with C's hero"). Final tokens get formalized and WCAG-checked in DESIGN.md.</p>
+</div>
+
+<!-- A -->
+<section class="dir">
+  <div class="label"><b>A — "The Spec"</b><span>Editorial technical document · RFC / research paper</span></div>
+  <div class="frame"><div class="a">
+    <main>
+      <div class="meta"><span>DOC JGP-CV · rev 2026.12</span><span>Barcelona · UTC+1</span><em>● Open to remote / hybrid BCN</em></div>
+      <h2>Juan Gabriel Palermo</h2>
+      <p class="role">Software &amp; Product Engineer, AI-first.</p>
+      <p class="lead">Seven years turning legacy systems into products that scale. I lead a team of three at UBIX<sup>[1]</sup>, modernizing a high-traffic WordPress monolith toward services and AWS, and shipped Santander Argentina's first public APIs<sup>[2]</sup>.</p>
+      <p class="sec">§2 — EXPERIENCE</p>
+      <div class="row"><span class="d">2024 — now</span><span><b>Lead Software Engineer</b>, UBIX · Remote, US. Professionalized an informal dev environment; leads 3 engineers.</span></div>
+      <div class="row"><span class="d">2022 — 2025</span><span><b>Software Engineer</b>, Santander Tecnología · QR payments for digital wallets; first public partner APIs.</span></div>
+    </main>
+    <aside>
+      <p><span class="n">[1]</span> Started as a freelance contract; went full-time in 2024.</p>
+      <p style="margin-top:12px"><span class="n">[2]</span> Node.js · TypeScript · Fastify · event-driven sync mainframe → midrange.</p>
+      <div class="ask"><b>Ask this document</b><span class="q">&gt; Has he led teams?</span><p class="r">Yes — leads 3 developers at UBIX since 2024. <span class="n">→ §2.1</span></p></div>
+    </aside>
+  </div></div>
+  <p class="why"><b>Why:</b> the strongest fit with the thesis "verify, don't trust": citations, sidenotes and section numbers make "Ask my CV" answers feel native (→ §2.1). Very far from the dev-portfolio cliché. <b>Risk:</b> it can read as "academic" if the type isn't tuned well; less punchy in the first 3 seconds.</p>
+</section>
+
+<!-- B -->
+<section class="dir">
+  <div class="label"><b>B — "The Changelog"</b><span>Engineering blueprint · career as a commit history</span></div>
+  <div class="frame"><div class="b">
+    <div class="top"><span>koldundev-cv@main</span><span class="ok">✓ build passing · NN tests · Lighthouse NN (real CI values at build time)</span></div>
+    <h2>Juan Gabriel Palermo</h2>
+    <p class="role">// Software &amp; Product Engineer — AI-first</p>
+    <div class="stats">
+      <div class="stat"><b>7+ yrs</b>shipping backends</div>
+      <div class="stat"><b>3</b>engineers led</div>
+      <div class="stat"><b>C1</b>English</div>
+      <div class="stat"><b>UTC+1</b>remote / BCN</div>
+    </div>
+    <div class="log">
+      <div class="commit"><span class="h">a1f9e2c</span><span class="t">2024-06 → HEAD</span><span><b>UBIX</b> — lead modernization of high-traffic PHP monolith <span class="tag">lead</span><span class="tag">aws</span></span></div>
+      <div class="commit"><span class="h">7c03b81</span><span class="t">2022-02 → 2025-04</span><span><b>Santander</b> — ship first public APIs; QR wallet payments <span class="tag">node</span><span class="tag">event-driven</span></span></div>
+      <div class="commit"><span class="h">3be4410</span><span class="t">2020-05 → 2024-01</span><span><b>Codem Ipsum</b> — co-founded freelance studio <span class="tag">react</span></span></div>
+    </div>
+  </div></div>
+  <p class="why"><b>Why:</b> it says "engineer" at first glance and fits naturally with "How this was built" (real CI metrics in the header). <b>Risk:</b> it's the closest to the dev cliché; the git/terminal metaphor can feel like a gimmick to a non-technical hiring manager.</p>
+</section>
+
+<!-- C -->
+<section class="dir">
+  <div class="label"><b>C — "The Poster"</b><span>Swiss bold typographic · huge type, strict grid, one acid accent</span></div>
+  <div class="frame"><div class="c">
+    <div class="top"><span>Barcelona — UTC+1</span><i>● Available · Remote worldwide / Hybrid BCN</i></div>
+    <h2>Juan Gabriel<br>Palermo</h2>
+    <p class="role">Software &amp; Product Engineer. AI-first.</p>
+    <div class="grid">
+      <div class="cell"><b>7+</b><span>years building APIs &amp; distributed systems</span></div>
+      <div class="cell"><b>3</b><span>engineers led at UBIX (US)</span></div>
+      <div class="cell"><b>1st</b><span>public APIs shipped at Santander AR</span></div>
+      <div class="cell"><b>48h</b><span>to build this site, AI-first — see how</span></div>
+    </div>
+    <div class="ask"><b>ASK</b> Ask my CV anything — answers cite their source.</div>
+  </div></div>
+  <p class="why"><b>Why:</b> maximum impact in the first 3 seconds; the numbers sell before anyone reads. Memorable. <b>Risk:</b> the dark background plus a neon accent is close to the cliché if it's not executed with precision; the poster style can feel more like "design" than "engineering" in long sections.</p>
+</section>
+
+</body>
+</html>

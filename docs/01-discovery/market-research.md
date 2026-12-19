@@ -1,0 +1,35 @@
+# Market Research — koldundev-cv
+
+- **Fecha de relevamiento:** 2026-12-19
+- **Veredicto de viabilidad:** Amarillo. "Chat with my resume" ya es un patrón común (hay productos comerciales y decenas de portfolios de desarrolladores que lo usan), así que el chat **por sí solo no diferencia**. El proyecto es viable porque no compite como producto: es una prueba personal, y la diferenciación está en el proceso de ingeniería visible ("How this was built") y en la calidad de los guardrails, no en tener chat.
+
+> Nota de encuadre: koldundev-cv no se vende. Por "competidores" se entiende **alternativas que el entrevistador ve o que Juan Gabriel podría usar en su lugar**. El pricing sirve para dimensionar el *build vs buy*.
+
+## 1. Matriz Comparativa (Datos Verificados)
+| Competidor | Tipo | Pricing y Tier Free | Fortalezas / Moat | Quejas recurrentes | Fuente y Fecha |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| ResumeChat.ai | Directo (SaaS) | Un único plan; "14-day free trial", "No credit card required"; oferta fundacional "$1/month for life" (precio tachado "$15"). Sin tier gratuito permanente. | Posicionamiento muy preciso en el mismo momento que nuestro ICP: *"You had the phone screen. Now what? Send hiring managers a link they can chat with."* | Ninguna encontrada en la página. Las reseñas de Trustpilot no se leyeron. `[NO VERIFICADO]` | https://resumechat.ai/ (2026-12-19) |
+| airesume.chat | Directo (SaaS) | Sin precio en el post de lanzamiento. El análisis generado del agregador cita "$20/mo standard" `[NO VERIFICADO]`. | Subes un PDF y obtienes un enlace para compartir; **el dueño ve qué preguntas hacen los reclutadores**. | El agregador califica el mercado de "crowded". Post con 1 punto y 1 comentario (tracción baja). | https://www.hnshowcase.com/post/47268510/ai-resume-chatbot-recruiters-can-chat-with-your-resume (2026-12-19) |
+| Portfolioly | Directo (open source) | "completely free, open source, and deploys instantly to your own custom domain". | Se genera desde LinkedIn o el CV en "two clicks"; "AI Chat Agent" para que los reclutadores "interview your site 24/7". | Ninguna verificada. | https://www.producthunt.com/posts/portfolioly (2026-12-19) |
+| Portfolios DIY con chat (ej. Sandro Mirr, Oka Putra) | Directo (autoconstruido) | Coste de la API del LLM; el de Putra se vende como plantilla en Lemon Squeezy. | Mirr: `profile.json` inyectado en el system prompt, "only answers from my curated profile data" (gemini-3-flash-preview). Putra: RAG propio + gpt-4o-mini + SSE. | **Ninguno de los dos menciona límite de peticiones ni controles de abuso.** | https://dev.to/sandromirr/interactive-portfolio-with-profile-grounded-gemini-chat-pm7 (2026-12-19) · https://dev.to/okasputra/stop-sending-static-resumes-how-i-built-a-chat-with-my-resume-bot-nextjs-rag-4kdm (2026-12-19) |
+| CV en PDF + LinkedIn + GitHub | Status Quo | Gratis. | Es lo que piden los sistemas de selección y los reclutadores; no hay que mantener nada. | No demuestra nada: solo afirma. El trabajo privado o bajo NDA no se puede mostrar. | `Resume 2026` y export de LinkedIn de Juan Gabriel (evidencia local, `source/`, no versionada) |
+| Encuesta Profy.dev a hiring managers | Status Quo (evidencia de demanda) | — | Pregunta si mirarían una web personal y si su ausencia baja las chances (escala 0–5). Conclusión: *"you don't need a personal website to get a job"*. Alternativas que valoran: proyectos en GitHub, READMEs, posts. | *"a portfolio website is expected to look good"*; *"Websites have to be maintained."* Es de 2021 y no publica porcentajes en el texto. | https://dev.to/profydev/this-survey-among-60-hiring-managers-reveals-don-t-waste-your-time-on-a-react-portfolio-website-17ge (2026-12-19) |
+| Carrd | Adyacente (builder no-code) | Pro Lite $9/año (sin dominio propio); Pro Standard $19/año ("Custom Domain URLs"); Pro Plus $49/año; prueba de 7 días. | Rapidez y precio para una web de una sola página. | Sin backend propio: "Ask my CV" no es viable sin servicios externos. | https://carrd.com/pro (2026-12-19) |
+
+## 2. Brechas Explotables para un Solo Dev
+1. **El proceso como prueba (ningún competidor lo ofrece):** ResumeChat, airesume y Portfolioly dan un chat sobre el CV, pero nada que demuestre cómo trabaja la persona. La encuesta de Profy.dev muestra que los *hiring managers* valoran GitHub, READMEs y razonamiento por encima de la web. Por eso "How this was built", con el repo público, PRD, ADRs, tests y auditorías, ataca directamente lo que valoran.
+2. **Guardrails como demostración de seniority:** Los ejemplos DIY verificados no mencionan límite de peticiones ni defensas contra abuso. Un chat con fuente de verdad estricta, negativa explícita ante lo que está fuera de alcance, límite de peticiones, tope de gasto y tests adversariales publicados demuestra criterio de producción, que es justo lo que no tienen los ejemplos.
+3. **Insight sobre los entrevistadores:** airesume.chat deja ver al dueño qué preguntan los reclutadores. Registrar las preguntas (anonimizadas) en Neon le dice a Juan Gabriel qué le interesa a cada entrevistador antes de la siguiente entrevista. Ya estaba en el alcance (log en Neon).
+4. **Copiar el posicionamiento de ResumeChat:** su hero define el momento exacto de uso ("after the phone screen"), que coincide con nuestro ICP. La web debe orientarse a "you're evaluating me: verify instead of trusting", no a "hire me".
+
+## 3. Barreras y Riesgos de Mercado
+- **Moat de incumbentes:** Ninguno relevante: el chat sobre el CV es ya un commodity (Portfolioly es gratis y open source). Eso confirma que **la funcionalidad no puede ser el argumento principal**: si la web es solo "tengo un chat", parece una plantilla más.
+- **Riesgo de percepción:** La encuesta de Profy.dev advierte que una web personal "is expected to look good" y que puede jugar en contra. Una web mediocre visualmente o con errores penaliza más que no tener web. Implicación: alcance pequeño y bien pulido, más QA real (`/qa-verifier`).
+- **Riesgo de mantenimiento:** *"Websites have to be maintained."* Si el contenido queda desactualizado, contradice el CV. Por eso hace falta una fuente de datos única (ya decidido en el idea-brief).
+- **Riesgos regulatorios o de distribución:** Guardar las preguntas de visitantes (posibles datos personales que escriban en el chat) implica cumplir el RGPD por residir en la UE: aviso de privacidad breve, nada de IP en claro y retención limitada. Distribución: no aplica; el enlace se comparte a mano en procesos activos.
+
+## 4. Datos No Verificados / Pendientes
+- `[NO VERIFICADO]` Pricing de airesume.chat ("$20/mo"): sale de un análisis generado por el agregador, no del sitio del producto.
+- `[NO VERIFICADO]` Reseñas de Trustpilot de ResumeChat.ai: aparecieron en la búsqueda pero no se consultaron.
+- `[NO VERIFICADO]` Porcentajes de la encuesta Profy.dev (93% / 51%): aparecen en resúmenes de terceros, no en el texto del artículo consultado.
+- `[NO VERIFICADO]` Fecha exacta de lanzamiento de Portfolioly (la página solo indica "Launched in 2025").

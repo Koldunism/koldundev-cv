@@ -1,0 +1,61 @@
+# lefthook.yml — Compuertas deterministas locales (Windows + pnpm)
+# Instalar tras pnpm add -D lefthook: pnpm exec lefthook install
+
+pre-commit:
+  parallel: true
+  commands:
+    biome-check:
+      glob: "*.{js,ts,jsx,tsx,json,jsonc,css}"
+      run: pnpm exec biome check --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      stage_fixed: false
+
+    block-env-files:
+      run: >
+        powershell -NoProfile -Command "
+        $staged = git diff --cached --name-only;
+        $blocked = $staged | Where-Object { $_ -match '(^|/|\\)\.env($|\.(?!example$))' -or $_ -match '\.(pem|key|p12)$' };
+        if ($blocked) {
+          Write-Error ('BLOQUEADO: Intentas commitear archivos sensibles: ' + ($blocked -join ', '));
+          exit 1
+        }"
+
+    block-inline-secrets:
+      glob: "*.{ts,tsx,js,json,yml,yaml,md}"
+      run: >
+        powershell -NoProfile -Command "
+        $diff = git diff --cached -U0;
+        $patterns = @(
+          'phx_[A-Za-z0-9]{20,}',
+          're_[A-Za-z0-9_]{20,}',
+          'sk_live_[A-Za-z0-9]{16,}',
+          'napi_[A-Za-z0-9]{20,}',
+          'postgresql://[^:\s]+:[^@\s]{8,}@'
+        );
+        foreach ($p in $patterns) {
+          if ($diff -match $p) {
+            Write-Error ('BLOQUEADO: Posible secreto real detectado en staged diff (patron: ' + $p + ')');
+            exit 1
+          }
+        }"
+
+pre-push:
+  parallel: false
+  commands:
+    typecheck:
+      run: pnpm typecheck
+
+    unit-tests:
+      run: pnpm test -- --run
+
+    no-node20-drift:
+      glob: "{Dockerfile*,package.json,.nvmrc,.github/workflows/*.yml}"
+      run: >
+        powershell -NoProfile -Command "
+        $files = @('Dockerfile', '.nvmrc', '.github/workflows/ci.yml') | Where-Object { Test-Path $_ };
+        foreach ($f in $files) {
+          $txt = Get-Content $f -Raw;
+          if ($txt -match 'node:20|node-version:\s*[\x27\x22]?20') {
+            Write-Error ('BLOQUEADO: Detectado Node 20 (EOL abril 2026) en ' + $f + '. Usa Node 22+ LTS.');
+            exit 1
+          }
+        }"
