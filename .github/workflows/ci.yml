@@ -1,0 +1,163 @@
+name: CI — Quality, E2E & Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  quality:
+    name: Lint, Typecheck, Tests & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app_test_password
+          POSTGRES_DB: app_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U app -d app_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint & Format (Biome)
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Run DB migrations (test DB)
+        if: hashFiles('drizzle.config.ts', 'apps/api/drizzle.config.ts') != ''
+        env:
+          DATABASE_URL: postgresql://app:app_test_password@localhost:5432/app_test
+          DIRECT_URL: postgresql://app:app_test_password@localhost:5432/app_test
+        run: pnpm db:migrate
+
+      - name: Unit & Integration Tests (Vitest)
+        env:
+          DATABASE_URL: postgresql://app:app_test_password@localhost:5432/app_test
+          DIRECT_URL: postgresql://app:app_test_password@localhost:5432/app_test
+        run: pnpm test
+
+      - name: Production Build
+        env:
+          SKIP_ENV_VALIDATION: "1"
+        run: pnpm build
+
+  e2e:
+    name: Playwright E2E
+    runs-on: ubuntu-latest
+    needs: [quality]
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Playwright E2E
+        env:
+          CI: "true"
+        run: pnpm test:e2e
+
+      - name: Upload Playwright report & traces
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  security:
+    name: Security (Audit, Semgrep CE, Trivy & AgentShield)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Dependency audit (production high/critical)
+        run: pnpm audit --prod --audit-level=high
+
+      - name: SAST Scan (Semgrep CE)
+        run: >
+          docker run --rm -v "${{ github.workspace }}:/src" semgrep/semgrep
+          semgrep scan
+          --config p/owasp-top-ten
+          --config p/typescript
+          --config p/nodejs
+          --config p/react
+          --config p/secrets
+          --error /src
+
+      - name: Vulnerability, Secret & Misconfig Scan (Trivy FS)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          scanners: "vuln,secret,misconfig"
+          severity: "HIGH,CRITICAL"
+          exit-code: "1"
+
+      - name: Agent Configuration Security Audit (AgentShield)
+        if: hashFiles('.claude/**', 'CLAUDE.md', 'AGENTS.md', '.mcp.json') != ''
+        run: npx -y ecc-agentshield scan --path "." --supply-chain
