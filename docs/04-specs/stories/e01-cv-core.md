@@ -26,7 +26,7 @@
 4. **Dato que nunca debe exponerse:**
    - **Given** el contenido del CV
    - **When** un test recorre el objeto `CvContent` completo
-   - **Then** no existe ningún campo `phone` ni ningún string que coincida con `/\+?\d[\d\s-]{8,}\d/`, y el test falla si aparece
+   - **Then** no existe ningún campo `phone` ni ningún string que coincida con `/\+?\d(?:[\s.\-()]*\d){8,}/`, y el test falla si aparece
 
 ### Checklist Obligatorio de 6 Bordes
 1. **Autorización y Propiedad:** Solo el owner edita, mediante commit en el repo (el pipeline de ADR-007 es la única vía a producción). No hay endpoint de escritura.
