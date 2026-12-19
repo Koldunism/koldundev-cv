@@ -154,3 +154,10 @@
   }
   /* biome-ignore-end lint/complexity/noImportantStyles: end of the reduced-motion reset. */
 }
+
+/* Without scripting the placeholders that reserve space for the client-only CTAs are dead weight. */
+@media (scripting: none) {
+  .js-placeholder {
+    display: none;
+  }
+}

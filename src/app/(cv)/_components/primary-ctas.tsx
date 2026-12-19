@@ -3,11 +3,12 @@ import { EmailLink } from "./email-link";
 import { InteractiveCtas } from "./interactive-ctas";
 
 export function PrimaryCtas({ view }: { view: CvView }) {
+  const { user, domain } = view.emailParts;
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-3">
         <InteractiveCtas />
-        <EmailLink user={view.emailParts.user} domain={view.emailParts.domain} />
+        <EmailLink user={user} domain={domain} />
         <a
           href={view.linkedinUrl}
           target="_blank"
@@ -20,6 +21,9 @@ export function PrimaryCtas({ view }: { view: CvView }) {
       <noscript>
         <p className="font-mono text-caption text-text-muted">
           Interactive features need JavaScript. The full CV is below.
+        </p>
+        <p className="font-mono text-caption text-text-muted">
+          Email: {user} [at] {domain.replaceAll(".", " [dot] ")}
         </p>
       </noscript>
     </div>
