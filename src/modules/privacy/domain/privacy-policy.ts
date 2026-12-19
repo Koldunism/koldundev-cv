@@ -1,0 +1,26 @@
+/**
+ * What the site does with visitor data: the single source of the privacy notice. The notice, the
+ * footer line and the tests read these values; the question log (E03-US04) and the analytics
+ * config must stay in line with them (a spec compares them).
+ */
+
+/** Questions asked to "Ask this document" are hard-deleted after this many days. */
+export const QUESTION_RETENTION_DAYS = 90;
+
+/** The site sets no cookies and writes nothing to local/session storage. */
+export const USES_COOKIES = false;
+
+export const PROCESSORS = [
+  { name: "Vercel", purpose: "hosting and delivery of the site" },
+  { name: "Neon", purpose: "database for the question log and the rate limit" },
+  { name: "Anthropic", purpose: "generating the answers (question text and the CV, nothing else)" },
+  { name: "PostHog (EU)", purpose: "anonymous usage analytics" },
+] as const;
+
+/** Exact footer sentence required by E05-US02; the link text "Privacy notice" follows it. */
+export const PRIVACY_FOOTER_TEXT =
+  `Privacy: ${USES_COOKIES ? "cookies in use" : "no cookies"}. Anonymous usage analytics. ` +
+  `Questions asked to 'Ask this document' are kept up to ${QUESTION_RETENTION_DAYS} days; ` +
+  "job descriptions are never stored.";
+
+export const PRIVACY_LINK_TEXT = "Privacy notice";

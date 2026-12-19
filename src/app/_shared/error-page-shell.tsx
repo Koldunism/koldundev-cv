@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { outlineButtonInteractive } from "./button-styles";
+import { PrivacyLine } from "./privacy-line";
 
 /** Shared frame of the 404 and error pages: one `h1` in the document style, then actions. */
 export function ErrorPageShell({ title, children }: { title: string; children: ReactNode }) {
@@ -10,6 +11,7 @@ export function ErrorPageShell({ title, children }: { title: string; children: R
     >
       <h1 className="font-serif text-h2 break-words">{title}</h1>
       <div className="flex flex-wrap items-center gap-3">{children}</div>
+      <PrivacyLine />
     </main>
   );
 }

@@ -1,5 +1,6 @@
 import type { CvView } from "@/modules/profile/application/cv-view";
-import { FooterEmail } from "./footer-email";
+import { FooterEmail } from "../../_shared/footer-email";
+import { PrivacyLine } from "../../_shared/privacy-line";
 
 /** End of the document: id and revision, plus the contact channels as plain text. */
 export function DocFooter({ view, rev }: { view: CvView; rev: string }) {
@@ -19,6 +20,9 @@ export function DocFooter({ view, rev }: { view: CvView; rev: string }) {
         >
           LinkedIn profile
         </a>
+      </div>
+      <div className="pb-8">
+        <PrivacyLine />
       </div>
     </footer>
   );
