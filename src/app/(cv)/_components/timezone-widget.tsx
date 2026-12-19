@@ -33,6 +33,7 @@ export function TimezoneWidget({ city, timezone }: { city: string; timezone: str
   return (
     <p
       data-testid="timezone-widget"
+      data-print="hide"
       className="min-h-[2lh] font-mono text-meta text-text-muted xl:min-h-[1lh]"
     >
       {text ?? city}

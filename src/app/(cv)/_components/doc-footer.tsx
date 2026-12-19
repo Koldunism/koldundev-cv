@@ -17,7 +17,7 @@ export function DocFooter({ view, rev }: { view: CvView; rev: string }) {
           rel="noopener noreferrer"
           className="underline hover:text-text-primary"
         >
-          {view.linkedinUrl.replace(/^https:\/\/(www\.)?/, "")}
+          LinkedIn profile
         </a>
       </div>
     </footer>
