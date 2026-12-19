@@ -30,9 +30,9 @@ graph LR
 
 ### E01-US01-T01: Crear el scaffold Next.js con toolchain estricto
 - **Modelo:** `[Sonnet]`
-- **Skill ejecutor:** ninguno de la suite cubre el bootstrap (hallazgo #21): seguir AGENTS.md §2 y verificar con `/qa-verifier`
+- **Skill ejecutor:** `/project-scaffold` (creado en la suite por el hallazgo #21), y `/qa-verifier` antes del PR
 - **Depende de:** Ninguna
-- **Archivos:** los 9 primeros de la tabla
+- **Archivos:** los 9 primeros de la tabla, más `lefthook.yml` y `.github/workflows/ci.yml` solo si sus comandos no coinciden con los scripts (Paso 3 de `/project-scaffold`)
 - **Especificación:**
   - Next.js (última estable, App Router, `src/`), React 19, TypeScript, Tailwind v4, Zod, Biome, Vitest, Playwright. Consultar versiones con Context7 antes de instalar.
   - Scripts exactos: `dev`, `build`, `start`, `typecheck` (`tsc --noEmit`), `lint` (`biome check .`), `test` (`vitest run`), `test:e2e` (`playwright test`), `db:generate`, `db:migrate` (los dos últimos los completa E03-US03-T01).
@@ -43,7 +43,7 @@ graph LR
   - [ ] `tests/e2e/smoke.spec.ts`: `/` responde 200 con `<html lang="en">`
 - **Verificación determinista (PowerShell):**
   ```powershell
-  pnpm install --frozen-lockfile; if ($?) { pnpm typecheck }; if ($?) { pnpm lint }; if ($?) { pnpm test }; if ($?) { pnpm build }; if ($?) { pnpm test:e2e }
+  pnpm install; if ($?) { pnpm install --frozen-lockfile }; if ($?) { pnpm typecheck }; if ($?) { pnpm lint }; if ($?) { pnpm test }; if ($?) { pnpm build }; if ($?) { pnpm exec playwright install chromium }; if ($?) { pnpm test:e2e }
   ```
 
 ### E01-US01-T02: Definir el schema Zod `CvContent` con ids estables
