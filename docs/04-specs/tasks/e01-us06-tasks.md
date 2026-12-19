@@ -19,12 +19,12 @@ Una sola tarea. Depende de E01-US02-T01 (tokens) y E01-US05-T01 (enlaces de cont
 ### E01-US06-T01: Crear las páginas 404 y de error sin fuga de información
 - **Modelo:** `[Sonnet]` · **Skill:** `/ui-builder` · **Depende de:** E01-US02-T01, E01-US05-T01
 - **Archivos:** los 4 de la tabla
-- **Especificación:** `error.tsx` recibe `{ error, reset }` y **no** renderiza `error.message`, `error.digest` ni `error.stack`. Botón [Reload] → `reset()`; enlaces Email y LinkedIn desde `ContactActions`. Un único `h1` en cada página. Para probar el boundary: ruta de test `src/app/__e2e/boom/page.tsx` que lanza en cliente, excluida del build de producción con `notFound()` si `process.env.E2E !== '1'`.
+- **Especificación:** `error.tsx` recibe `{ error, retry }` (Next 16.2+: `retry()` vuelve a pedir y renderizar los hijos del boundary; `reset()` solo los vuelve a renderizar) y **no** renderiza `error.message`, `error.digest` ni `error.stack`. Botón [Reload] → `retry()`; enlaces Email y LinkedIn desde `ContactActions`. Un único `h1` en cada página. Para probar el boundary: ruta de test `src/app/e2e-boom/page.tsx` (una carpeta con `_` inicial es privada y no enruta) que lanza en cliente, excluida del build de producción con `notFound()` si `process.env.E2E !== '1'`.
 - **Tests obligatorios (E2E):**
   - [ ] `GET /no-existe` → HTTP 404 y el copy exacto con enlace a `/`
-  - [ ] `/__e2e/boom` (con `E2E=1`) → "Something broke on this page." y [Reload]
+  - [ ] `/e2e-boom` (con `E2E=1`) → "Something broke on this page." y [Reload]
   - [ ] El HTML de ambas páginas no contiene `at `, `/src/`, `node_modules`, `Error:` ni nombres de variables de entorno
-  - [ ] En producción (`E2E` sin definir) `/__e2e/boom` devuelve 404
+  - [ ] En producción (`E2E` sin definir) `/e2e-boom` devuelve 404 (test que arranca un segundo servidor sin `E2E`)
 - **Verificación (PowerShell):** `pnpm build; if ($?) { pnpm playwright test tests/e2e/error-pages.spec.ts }`
 
 ## 4. Review Focus (Top 5 Modos de Fallo)

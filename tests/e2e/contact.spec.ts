@@ -58,6 +58,26 @@ test.describe("contact actions (US-05 T01)", () => {
     await expect(status).toHaveText("");
   });
 
+  test("every click restarts the 2 s timer: Copied ✓ is still there 3 s after the first click", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.clock.install();
+    await hydrated(page);
+    const copy = page.getByRole("button", { name: /^Cop(y email|ied ✓)$/ });
+
+    await copy.click(); // t = 0
+    await page.clock.runFor(1500);
+    await copy.click(); // t = 1.5 s: restarts the timer
+    await page.clock.runFor(1500); // t = 3 s: the first timer would be long gone
+
+    await expect(page.getByRole("button", { name: "Copied ✓" })).toBeVisible();
+    await page.clock.runFor(600); // 2.1 s after the last click
+
+    await expect(page.getByRole("button", { name: "Copy email" })).toBeVisible();
+  });
+
   test("Copy email keeps the button width while the label flips (no layout shift)", async ({
     page,
     context,
