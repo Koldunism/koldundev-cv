@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CvContentSchema } from "../domain/cv-content.schema";
 import { loadCv } from "../infrastructure/load-cv";
-import { cvSectionsOf } from "./cv-sections";
+import { type CvSectionKey, cvSectionsOf } from "./cv-sections";
 import { toCitationDocuments } from "./to-citation-documents";
 
 const cv = loadCv();
@@ -40,7 +40,7 @@ describe("citation labels follow the section numbers", () => {
   ] as const) {
     it(`numbers every chip like the heading of its section (${name})`, () => {
       const numberOf = new Map(cvSectionsOf(content).map((s) => [s.key, s.number]));
-      const itemsOf = {
+      const itemsOf: Partial<Record<CvSectionKey, string[]>> = {
         experience: content.experience.map((item) => item.id),
         education: content.education.map((item) => item.id),
         skills: content.skills.map((group) => group.id),
@@ -48,10 +48,10 @@ describe("citation labels follow the section numbers", () => {
       };
       const documents = new Map(toCitationDocuments(content).map((doc) => [doc.sectionId, doc]));
 
-      for (const [key, ids] of Object.entries(itemsOf)) {
-        ids.forEach((id, index) => {
+      for (const section of cvSectionsOf(content)) {
+        (itemsOf[section.key] ?? []).forEach((id, index) => {
           expect(documents.get(id)?.label).toMatch(
-            new RegExp(`^§${numberOf.get(key as never)}\\.${index + 1} `),
+            new RegExp(`^§${numberOf.get(section.key)}\\.${index + 1} `),
           );
         });
       }
