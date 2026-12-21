@@ -7,7 +7,7 @@
 
 ## Decisiones del owner que cambian la historia (2026-12-21)
 - **Página propia `/how-this-was-built`**, sin el panel de Ask: Ask solo contesta sobre el CV, y no debe convivir con una página de la que no puede hablar.
-- **Días de trabajo "Day N", nunca días de la semana.** Las horas de cada día van del primer al último commit de ese día (zona `Europe/Madrid`). Los días sin commits no cuentan. Total = suma exacta de los días, redondeada una sola vez (puede diferir en 1 de la suma de los días redondeados).
+- **Días de trabajo "Day N", nunca días de la semana.** Las horas de cada día van del primer al último commit de ese día (zona `Europe/Madrid`). Los días sin commits no cuentan. Cada día se muestra en horas enteras redondeadas y el total es la suma de esas horas enteras, para que la página siempre sume (decisión del owner del 2026-12-21, tras ver "13h + 8h = 20h" en producción).
 - **La medición se congela en el tag `v1`**, que se crea en el merge que cierra E02. Hasta que exista, la medición llega a `HEAD`. El build de producción exige el tag (antes exigía `launch`).
 - **Cifra de ImpactStats:** "{N}h", con "Built in {N}h over {D} working days, AI-first" enlazando a la página.
 - **La lista blanca suma `docs/05-release/*.md`.** La fase 07 enlaza `publish-checklist.md`, y la fase 06 enlaza las métricas de CI de la misma página (`#ci-metrics`).
@@ -50,7 +50,7 @@ graph LR
 - **Archivos:** `working-days.ts`, `working-days.spec.ts`, `build-hours.ts`, `build-hours.spec.ts`
 - **Especificación:**
   - `workingDays(commitTimes: readonly number[], timeZone: string): WorkingDays`, con `WorkingDays = { days: { n: number; date: string; hours: number; commits: number }[]; totalHours: number; totalCommits: number }`.
-  - `date` es `YYYY-MM-DD` en la zona dada, y `n` empieza en 1 en orden cronológico. La duración de cada día es el último menos el primer commit de ese día. `hours` sale de redondear la duración del día y `totalHours` de redondear la suma exacta.
+  - `date` es `YYYY-MM-DD` en la zona dada, y `n` empieza en 1 en orden cronológico. La duración de cada día es el último menos el primer commit de ese día. `hours` sale de redondear la duración del día y `totalHours` es la suma de esos `hours`.
   - `formatBuildStat(days: WorkingDays | null)` devuelve `{ figure: "19h", caption: "Built in 19h over 2 working days, AI-first" }`, con "1 working day" en singular. Da `null` sin días o con más de 999 h. `hoursBetween` y la regla de 72 h desaparecen.
 - **Tests obligatorios:**
   - [ ] Commits del 19 y del 21 → 2 días con n 1 y 2; el 20 no aparece.

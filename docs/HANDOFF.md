@@ -25,13 +25,13 @@
 - **Producción** `/how-this-was-built` responde 200 y muestra:
   - Day 1 2026-12-19, 13h · 42 commits;
   - Day 2 2026-12-21, 8h · 10 commits;
-  - Total 20h · 52 commits;
+  - Total 21h · 52 commits (suma de los días; antes 20h, el redondeo de la suma exacta);
   - 395/395 tests, "Generated … from commit 2cdf7b8" y "View CI run" apuntando al run de ese commit;
   - "(19 skills, 7 phases)", la línea de privacidad y ningún dock de Ask.
 
 ## 3. Decisiones Técnicas Tomadas (y su "Por Qué")
 - **D-01..D-07 de la historia E02** (2026-12-21) prevalecen sobre US-01/US-02. Entre ellas: página propia sin Ask, días "Day N" (nunca días de la semana), congelado en `v1`, `05-release` en la lista blanca y fase 06 → `#ci-metrics`.
-- **Total de horas:** se redondea una sola vez sobre la suma exacta, porque así la cifra nunca infla el tiempo real.
+- **Total de horas** (decisión del owner, 2026-12-21): días en horas enteras redondeadas; el total y la cifra del resumen son la suma de esas horas enteras (13h + 8h = 21h), para que la página siempre sume.
 - **Clon superficial:** sin días ni fechas por fase (nunca las de su único commit). El deploy exige historia completa y el tag (`REQUIRE_FREEZE_TAG`).
 - **"19 skills":** constante con su fuente (el README de `ai-swe-suite`); `.claude/skills/` no está en el repo ni en CI. Las fases salen de `PHASES.length`.
 - **`ciRunUrl`:** solo para runs de `Koldunism/koldundev-cv` en github.com. En un fork se omite en vez de romper el job.
@@ -42,15 +42,13 @@
 - **`stash` de varios archivos para demostrar el rojo:** guardar solo el fixture.
 
 ## 5. Bloqueos, Riesgos y Pendientes Conocidos
-- **Redondeo visible:** los días redondeados (13h + 8h) suman 21h, pero el total exacto (12,8h + 7,6h) es 20h. Es correcto pero parece un error de suma. Opciones para el owner: (a) un decimal en días y total, con la cifra del resumen en 20h; (b) una nota al pie sobre el redondeo. Toca el diseño aprobado (regla 22), así que espera decisión.
 - **Squash merges:** `main` registra la hora del merge, no la del trabajo, así que la medición queda a la baja. Está documentado en ADR-007.
 - **Watch:** Neon remite al DPA de Databricks (aviso de privacidad, transferencias).
 - Issues abiertas: #14 y #15 (E04 Job Fit).
 
 ## 6. Siguientes Pasos Exactos (1 a 3 Acciones)
-1. **Resolver el redondeo según lo que decida el owner** — Skill: `/ux-system` (Penpot) y luego `/ui-builder` · Modelo: `[Sonnet]` · Archivo: `src/modules/build-insights/application/build-insights-view.ts`
-2. **Arrancar E04 Job Fit con diseño en Penpot primero** — Skill: `/ux-system` · Modelo: `[Opus]` · Archivo: `docs/04-specs/stories/e04-job-fit.md`
-3. **Seguir el DPA de Neon/Databricks** — Skill: `/sec-shield` · Modelo: `[Opus]` · Archivo: `src/modules/privacy/domain/privacy-policy.ts`
+1. **Arrancar E04 Job Fit con diseño en Penpot primero** — Skill: `/ux-system` · Modelo: `[Opus]` · Archivo: `docs/04-specs/stories/e04-job-fit.md`
+2. **Seguir el DPA de Neon/Databricks** — Skill: `/sec-shield` · Modelo: `[Opus]` · Archivo: `src/modules/privacy/domain/privacy-policy.ts`
 
 ## 7. Snapshot Automático de Git
 ### Últimos Commits

@@ -24,21 +24,19 @@ describe("workingDays", () => {
     expect(result.totalCommits).toBe(5);
   });
 
-  it("rounds the exact total, not the sum of rounded days", () => {
-    // 12.8 h + 6.1 h = 18.9 h → 19 h; the rounded days (13 + 6) agree here, 0.4 + 0.4 below would not.
+  it("totals the shown whole hours of each day, so the page always adds up (owner, 2026-12-21)", () => {
+    // 12.8 h → 13 h and 7.6 h → 8 h: the total is 13 + 8 = 21 h, not round(20.4) = 20 h.
     const result = workingDays(
       [
         at("2026-12-19T10:00:00+01:00"),
-        at("2026-12-19T10:24:00+01:00"),
-        at("2026-12-20T10:00:00+01:00"),
-        at("2026-12-20T10:24:00+01:00"),
-        at("2026-12-21T10:00:00+01:00"),
-        at("2026-12-21T10:24:00+01:00"),
+        at("2026-12-19T22:48:00+01:00"),
+        at("2026-12-21T12:00:00+01:00"),
+        at("2026-12-21T19:36:00+01:00"),
       ],
       MADRID,
     );
-    expect(result.days.map((day) => day.hours)).toEqual([0, 0, 0]);
-    expect(result.totalHours).toBe(1);
+    expect(result.days.map((day) => day.hours)).toEqual([13, 8]);
+    expect(result.totalHours).toBe(21);
   });
 
   it("splits at local midnight, not at UTC midnight", () => {
