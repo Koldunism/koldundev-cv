@@ -1,6 +1,6 @@
 import { citableIdsOf } from "../domain/citable-ids";
 import type { CvContent } from "../domain/cv-content.schema";
-import { type CvSection, cvSectionsOf } from "./cv-sections";
+import { type CvSection, cvSectionsOf, PAGE_ANCHORS } from "./cv-sections";
 import { formatMonth, formatPeriod } from "./format-period";
 
 export type ViewMode = "summary" | "deep";
@@ -56,9 +56,15 @@ export type CvView = {
   certifications: { id: string; name: string; issuer: string; date: string }[];
   /** The deep view's sections in order, with their `§n` numbers and `#s<n>` anchors. */
   sections: CvSection[];
-  /** Every id the deep view renders as an anchor target; the toggle validates `#hash` against it. */
-  sectionIds: string[];
+  /**
+   * Every anchor target of the page and the view that shows it. The toggle validates a `#hash`
+   * against these ids and opens that view (an anchor both views show keeps the current one).
+   */
+  anchors: { id: string; view: AnchorView }[];
 };
+
+/** Where an anchor is visible: in one view only, or in the part of the page both views share. */
+export type AnchorView = ViewMode | "both";
 
 function splitEmail(email: string): { user: string; domain: string } {
   const at = email.lastIndexOf("@");
@@ -118,6 +124,14 @@ export function toCvView(cv: CvContent, build: BuildStat | null): CvView {
       date: formatMonth(item.date),
     })),
     sections,
-    sectionIds: [...citableIdsOf(cv), ...sections.map((section) => section.anchor)],
+    anchors: [
+      ...[...citableIdsOf(cv), ...sections.map((section) => section.anchor)].map((id) => ({
+        id,
+        view: "deep" as const,
+      })),
+      { id: PAGE_ANCHORS.profile, view: "both" },
+      { id: PAGE_ANCHORS.availability, view: "both" },
+      { id: PAGE_ANCHORS.keyFigures, view: "summary" },
+    ],
   };
 }

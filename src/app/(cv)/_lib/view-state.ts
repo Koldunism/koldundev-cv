@@ -1,4 +1,8 @@
-import { parseViewParam, type ViewMode } from "@/modules/profile/application/cv-view";
+import {
+  type AnchorView,
+  parseViewParam,
+  type ViewMode,
+} from "@/modules/profile/application/cv-view";
 
 /** Clicking the active option does nothing and must not emit an event (US-03 border 4). */
 export function nextViewState(
@@ -8,15 +12,29 @@ export function nextViewState(
   return { mode: clicked, emit: clicked !== current };
 }
 
-/** The id a `#hash` points to, only if the page really has it. Never throws on bad escapes. */
-export function anchorTarget(hash: string, ids: ReadonlySet<string>): string | null {
+export type AnchorTarget = { id: string; view: AnchorView };
+
+/**
+ * The anchor a `#hash` points to and the view that shows it, only if the page really has it.
+ * Never throws on bad escapes.
+ */
+export function anchorTarget(
+  hash: string,
+  anchors: ReadonlyMap<string, AnchorView>,
+): AnchorTarget | null {
   const raw = hash.startsWith("#") ? hash.slice(1) : hash;
   try {
     const id = decodeURIComponent(raw);
-    return ids.has(id) ? id : null;
+    const view = anchors.get(id);
+    return view === undefined ? null : { id, view };
   } catch {
     return null;
   }
+}
+
+/** The view to show for an anchor: its only view, or the current one if both views show it. */
+export function modeForAnchor(current: ViewMode, view: AnchorView): ViewMode {
+  return view === "both" ? current : view;
 }
 
 /** Canonical query: summary has none (`/`), deep has exactly one `view=deep`, first. */
@@ -29,20 +47,20 @@ export function canonicalSearch(search: string, mode: ViewMode): string {
 }
 
 /**
- * What to show on load, from the URL only. A valid anchor always means the deep view, because
- * every anchor target lives there; an unknown one is ignored and never switches the view.
+ * What to show on load, from the URL only. A valid anchor opens the view that shows it (an anchor
+ * both views show keeps the requested view); an unknown one is ignored and never switches it.
  */
 export function resolveInitialView(
   search: string,
   hash: string,
-  ids: ReadonlySet<string>,
+  anchors: ReadonlyMap<string, AnchorView>,
 ): { mode: ViewMode; scrollTo: string | null; normalizeUrl: boolean } {
-  const anchor = anchorTarget(hash, ids);
+  const anchor = anchorTarget(hash, anchors);
   const requested = parseViewParam(new URLSearchParams(search).getAll("view"));
-  const mode: ViewMode = anchor !== null ? "deep" : requested;
+  const mode = anchor === null ? requested : modeForAnchor(requested, anchor.view);
   return {
     mode,
-    scrollTo: anchor,
+    scrollTo: anchor?.id ?? null,
     normalizeUrl: canonicalSearch(search, mode) !== search,
   };
 }

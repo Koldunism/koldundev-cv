@@ -42,7 +42,7 @@ export default function HomePage() {
           {/* Both views are in the static HTML; ViewToggle only decides which one shows. Without
               JavaScript both stay visible (see globals.css). */}
           <ViewToggle
-            sectionIds={view.sectionIds}
+            anchors={view.anchors}
             summary={<SummaryView view={view} />}
             deep={<DeepView view={view} />}
           />

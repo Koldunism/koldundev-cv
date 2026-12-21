@@ -1,3 +1,4 @@
+import { PAGE_ANCHORS } from "@/modules/profile/application/cv-sections";
 import type { CvView } from "@/modules/profile/application/cv-view";
 
 /**
@@ -11,10 +12,15 @@ function cellClass(index: number, count: number): string {
   return index === 2 ? "pl-0 md:border-l md:pl-4" : "border-l pl-4";
 }
 
+/** `#key-figures` is the anchor of Ask citations to the figures; only the summary shows it (#98). */
 export function ImpactStats({ stats }: { stats: CvView["impactStats"] }) {
   const columns = stats.length === 4 ? "grid-cols-2 md:grid-cols-4" : "grid-cols-3";
   return (
-    <section aria-labelledby="impact-heading">
+    <section
+      id={PAGE_ANCHORS.keyFigures}
+      aria-labelledby="impact-heading"
+      className="scroll-mt-8 motion-safe:transition-colors"
+    >
       <h2 id="impact-heading" className="sr-only">
         Impact in numbers
       </h2>

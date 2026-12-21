@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { citableIdsOf } from "../domain/citable-ids";
 import { loadCv } from "../infrastructure/load-cv";
+import { PAGE_ANCHORS } from "./cv-sections";
 import { parseViewParam, toCvView } from "./cv-view";
 import { formatPeriod } from "./format-period";
 
@@ -70,6 +71,7 @@ describe("toCvView", () => {
 
   it("exposes only the fields the summary view renders", () => {
     expect(Object.keys(toCvView(cv, build)).sort()).toEqual([
+      "anchors",
       "availability",
       "certifications",
       "city",
@@ -83,7 +85,6 @@ describe("toCvView", () => {
       "linkedinUrl",
       "name",
       "role",
-      "sectionIds",
       "sections",
       "stack",
       "summary",
@@ -117,29 +118,40 @@ describe("toCvView", () => {
       expect(utn?.period).toBe("Mar 2020 – Dec 2023");
     });
 
-    it("lists every anchor target once in sectionIds: item ids and the §n section anchors", () => {
+    it("lists every deep-view anchor once: item ids and the §n section anchors", () => {
       const view = toCvView(cv, build);
       // §1 Experience · §2 Education · §3 Skills · §4 Languages · §5 Certifications only if any.
       const sections = cv.certifications.length > 0 ? 5 : 4;
-      const anchors = Array.from({ length: sections }, (_, index) => `s${index + 1}`);
-      const expected = [...citableIdsOf(cv), ...anchors];
-      expect([...view.sectionIds].sort()).toEqual([...expected].sort());
-      expect(new Set(view.sectionIds).size).toBe(view.sectionIds.length);
+      const sectionAnchors = Array.from({ length: sections }, (_, index) => `s${index + 1}`);
+      const expected = [...citableIdsOf(cv), ...sectionAnchors];
+      const deep = view.anchors.filter((anchor) => anchor.view === "deep").map((a) => a.id);
+      expect([...deep].sort()).toEqual([...expected].sort());
+      const ids = view.anchors.map((anchor) => anchor.id);
+      expect(new Set(ids).size).toBe(ids.length);
     });
 
-    it("includes every section an Ask citation can point to, except the shared header", async () => {
-      const { toCitationDocuments, PROFILE_SECTION_ID } = await import("./to-citation-documents");
+    it("places the header and DocMeta in both views and the key figures in the summary (#98)", () => {
       const view = toCvView(cv, build);
+      const placed = view.anchors.filter((anchor) => anchor.view !== "deep");
+      expect(placed).toEqual([
+        { id: PAGE_ANCHORS.profile, view: "both" },
+        { id: PAGE_ANCHORS.availability, view: "both" },
+        { id: PAGE_ANCHORS.keyFigures, view: "summary" },
+      ]);
+    });
+
+    it("gives every section an Ask citation can point to an anchor, the profile included", async () => {
+      const { toCitationDocuments } = await import("./to-citation-documents");
+      const ids = toCvView(cv, build).anchors.map((anchor) => anchor.id);
       for (const document of toCitationDocuments(cv)) {
-        if (document.sectionId === PROFILE_SECTION_ID) continue;
-        expect(view.sectionIds, document.label).toContain(document.sectionId);
+        expect(ids, document.label).toContain(document.sectionId);
       }
     });
 
-    it("keeps every highlight reference resolvable through sectionIds", () => {
+    it("keeps every highlight reference resolvable to a deep-view anchor", () => {
       const view = toCvView(cv, build);
       for (const highlight of view.highlights) {
-        expect(view.sectionIds).toContain(highlight.href.slice(1));
+        expect(view.anchors).toContainEqual({ id: highlight.href.slice(1), view: "deep" });
       }
     });
 
