@@ -2,7 +2,7 @@ const SECONDS_PER_HOUR = 3600;
 
 export type WorkingDay = { n: number; date: string; hours: number; commits: number };
 
-/** Days with commits, numbered from 1, plus the exact total rounded once. */
+/** Days with commits, numbered from 1, each in whole hours; the total is their sum. */
 export type WorkingDays = { days: WorkingDay[]; totalHours: number; totalCommits: number };
 
 /** `YYYY-MM-DD` of a unix time (seconds) in the given time zone. */
@@ -31,23 +31,19 @@ export function workingDays(commitTimes: readonly number[], timeZone: string): W
     byDate.set(date, times);
   }
 
-  let totalSeconds = 0;
   const days = [...byDate.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([date, times], index) => {
-      const seconds = Math.max(...times) - Math.min(...times);
-      totalSeconds += seconds;
-      return {
-        n: index + 1,
-        date,
-        hours: Math.round(seconds / SECONDS_PER_HOUR),
-        commits: times.length,
-      };
-    });
+    .map(([date, times], index) => ({
+      n: index + 1,
+      date,
+      hours: Math.round((Math.max(...times) - Math.min(...times)) / SECONDS_PER_HOUR),
+      commits: times.length,
+    }));
 
   return {
     days,
-    totalHours: Math.round(totalSeconds / SECONDS_PER_HOUR),
+    // The sum of the whole hours shown per day, so the page adds up (owner, 2026-12-21).
+    totalHours: days.reduce((sum, day) => sum + day.hours, 0),
     totalCommits: commitTimes.length,
   };
 }
