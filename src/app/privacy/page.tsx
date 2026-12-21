@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
+  INTERNATIONAL_TRANSFERS,
   PROCESSORS,
   QUESTION_RETENTION_DAYS,
   USES_COOKIES,
@@ -72,6 +73,7 @@ export default function PrivacyPage() {
             </li>
           ))}
         </ul>
+        <p className="text-body">{INTERNATIONAL_TRANSFERS}</p>
       </Section>
 
       <Section id="why" title="§2 Why">
