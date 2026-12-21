@@ -83,4 +83,4 @@
 ## Decisiones confirmadas por el owner (2026-12-19)
 | ID | Pregunta | Decisión (propuesta aceptada) |
 | :--- | :--- | :--- |
-| **A-05** | ¿La línea de tiempo menciona que las skills son **tuyas** (tu suite `ai-swe-suite`) y enlaza a ese repo? Hoy es privado | Mencionar "built with my own Claude Code skill suite (18 skills, 7 phases)" **sin enlace** mientras `ai-swe-suite` siga siendo privado; añadir el enlace solo si decides publicarlo |
+| **A-05** | ¿La línea de tiempo menciona que las skills son **tuyas** (tu suite `ai-swe-suite`) y enlaza a ese repo? Hoy es privado | Mencionar "built with my own Claude Code skill suite (18 skills, 7 phases)" **sin enlace** mientras `ai-swe-suite` siga siendo privado; añadir el enlace solo si decides publicarlo. **Actualizado 2026-12-21:** la suite es pública ([`Koldunism/ai-swe-suite`](https://github.com/Koldunism/ai-swe-suite), MIT), así que la línea de tiempo la enlaza |

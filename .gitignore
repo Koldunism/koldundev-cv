@@ -22,7 +22,7 @@ CLAUDE.local.md
 # Personal source documents (PII)
 source/
 
-# ai-swe-suite copy (private suite) - pending decision A-05/A-08 before publishing
+# Local install of the public suite Koldunism/ai-swe-suite (single source of truth; see CLAUDE.md)
 .claude/skills/
 .claude/rules/
 
