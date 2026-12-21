@@ -20,7 +20,22 @@ If the history scan ever reports a secret: **do not publish**. First rotate the 
 2. **License.** Decided on 2026-12-21: MIT for the code (`LICENSE`), with the CV content in `src/modules/profile/content/` excluded (all rights reserved).
 3. **`.claude/skills/` and `.claude/rules/`.** Decided on 2026-12-21: they stay out of this repo. They are a local install of the public suite [`Koldunism/ai-swe-suite`](https://github.com/Koldunism/ai-swe-suite) (MIT), which `CLAUDE.md` and the README link. CI skips AgentShield's file-dependent checks accordingly.
 4. **Neon region.** Decided on 2026-12-21: AWS us-east-1 (N. Virginia), the region the project was created in. The privacy notice states it (`PROCESSORS` in `src/modules/privacy/domain/privacy-policy.ts`) and ADR-002 records it. **Transfer safeguard:** decided on 2026-12-21. The notice states that Vercel, Neon and Anthropic process data in the US under the EU Standard Contractual Clauses of each provider's DPA (`INTERNATIONAL_TRANSFERS` in the same file). Only the SCCs are claimed: all three public DPAs include them, while Data Privacy Framework certification was not verified on the official list for all three. Re-check if a provider changes its DPA (Neon's now points to Databricks').
-5. **Branch protection** cannot be enabled while the repository is private on this plan (GitHub returns 403). After publishing, require the three CI checks on `main` and disable force pushes.
+5. **Branch protection.** It could not be enabled while the repository was private on this plan (GitHub returned 403). Enabled on 2026-12-21, right after publishing. `main` requires:
+   - all five PR checks, bound to the GitHub Actions app so another app cannot report them: Lint/Typecheck/Tests & Build, Playwright E2E, Lighthouse CI, Security and Build metrics. Evals and Deploy run only on `main`, so they are not PR checks;
+   - the branch to be up to date before merging;
+   - a linear history.
+
+   Force pushes and branch deletion are blocked, and the rules apply to admins too.
+
+## Published on 2026-12-21
+
+The owner reviewed `docs/` and authorized the publication. Right before it, the gates of §1 were re-run on `main`:
+- `source/` has never been in the history;
+- `prepublish:check` reported no findings;
+- gitleaks `detect` on the full history found no leaks;
+- no `.env*` file is tracked.
+
+Afterwards `https://github.com/Koldunism/koldundev-cv` returned HTTP `200` to an anonymous request. GitHub labels the license "Other" because of the paragraph that excludes the CV content; that label is expected.
 
 ## 3. The command (owner only)
 
