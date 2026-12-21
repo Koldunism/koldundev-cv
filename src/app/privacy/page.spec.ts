@@ -30,6 +30,11 @@ describe("/privacy notice", () => {
     for (const processor of PROCESSORS) expect(text).toContain(processor.name);
   });
 
+  it("states where the database is hosted (publish checklist item 4)", () => {
+    expect(text).toContain("Neon (US)");
+    expect(text).toContain("AWS us-east-1, N. Virginia");
+  });
+
   it("never writes the address or the phone in the HTML (the email is assembled in the browser)", () => {
     expect(html).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
     expect(html).not.toMatch(/\+?\d(?:[\s.\-()]*\d){8,}/);

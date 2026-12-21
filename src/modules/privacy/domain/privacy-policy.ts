@@ -12,7 +12,11 @@ export const USES_COOKIES = false;
 
 export const PROCESSORS = [
   { name: "Vercel", purpose: "hosting and delivery of the site" },
-  { name: "Neon", purpose: "database for the question log and the rate limit" },
+  {
+    name: "Neon (US)",
+    purpose:
+      "database for the question log and the rate limit, hosted in AWS us-east-1, N. Virginia",
+  },
   { name: "Anthropic", purpose: "generating the answers (question text and the CV, nothing else)" },
   { name: "PostHog (EU)", purpose: "anonymous usage analytics" },
 ] as const;

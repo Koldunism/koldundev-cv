@@ -2,6 +2,17 @@ import type { CvContent } from "../domain/cv-content.schema";
 
 export type CvSectionKey = "experience" | "education" | "skills" | "languages" | "certifications";
 
+/**
+ * Anchors outside the `§n` sections (#98): the header and the DocMeta strip, which both views
+ * show, and the key figures, which only the summary view shows. Ask cites each one separately,
+ * so a chip lands where the cited fact is visible.
+ */
+export const PAGE_ANCHORS = {
+  profile: "profile",
+  availability: "availability",
+  keyFigures: "key-figures",
+} as const;
+
 /** A deep-view section, headed `§<number> — <title>` and anchored at `#<anchor>`. */
 export type CvSection = { key: CvSectionKey; title: string; number: number; anchor: string };
 

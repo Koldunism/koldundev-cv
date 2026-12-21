@@ -1,5 +1,5 @@
 import type { CvContent } from "../domain/cv-content.schema";
-import { type CvSectionKey, cvSectionsOf } from "./cv-sections";
+import { type CvSectionKey, cvSectionsOf, PAGE_ANCHORS } from "./cv-sections";
 import { formatMonth, formatPeriod } from "./format-period";
 
 /**
@@ -14,9 +14,6 @@ export type CitationDocument = {
   title: string;
   chunks: string[];
 };
-
-/** Anchor of the CV header (name, role, summary), shared by both views. */
-export const PROFILE_SECTION_ID = "profile";
 
 function doc(sectionId: string, label: string, chunks: string[]): CitationDocument {
   return { sectionId, label, title: sectionId, chunks };
@@ -47,14 +44,18 @@ export function toCitationDocuments(cv: CvContent): CitationDocument[] {
     stat.kind === "static" ? [`${stat.figure} ${stat.caption}.`] : [],
   );
 
-  const profile = doc(PROFILE_SECTION_ID, "Profile", [
+  // One document per page block, so a citation lands where its fact is visible (#98).
+  const profile = doc(PAGE_ANCHORS.profile, "Profile", [
     `${cv.name}, ${cv.role}.`,
     cv.summary,
-    `Based in ${cv.location.city}.`,
-    `Availability: ${cv.availability}`,
-    ...staticStats,
     ...(cv.certifications.length === 0 ? ["No certifications are listed in the CV."] : []),
   ]);
+  const availability = doc(PAGE_ANCHORS.availability, "Availability", [
+    `Based in ${cv.location.city}.`,
+    `Availability: ${cv.availability}`,
+  ]);
+  const keyFigures =
+    staticStats.length > 0 ? [doc(PAGE_ANCHORS.keyFigures, "Key figures", staticStats)] : [];
 
   const experience = cv.experience.map((item, index) =>
     doc(item.id, `§${n("experience")}.${index + 1} ${item.shortName ?? item.company}`, [
@@ -92,5 +93,14 @@ export function toCitationDocuments(cv: CvContent): CitationDocument[] {
     ]),
   );
 
-  return [profile, ...experience, ...education, ...skills, languages, ...certifications];
+  return [
+    profile,
+    availability,
+    ...keyFigures,
+    ...experience,
+    ...education,
+    ...skills,
+    languages,
+    ...certifications,
+  ];
 }

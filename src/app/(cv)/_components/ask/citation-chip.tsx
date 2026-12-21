@@ -11,8 +11,8 @@ type CitationChipProps = {
 
 /**
  * `→ §1.1 UBIX`: a plain link to the cited anchor. ViewToggle listens to `hashchange`, opens the
- * deep view and highlights the section. Following the same chip twice does not change the hash,
- * so that case re-dispatches the event.
+ * view that shows the anchor and highlights it. Following the same chip twice does not change the
+ * hash, so that case re-dispatches the event.
  */
 export function CitationChip({ citation, onFollow }: CitationChipProps) {
   const href = `#${citation.sectionId}`;
