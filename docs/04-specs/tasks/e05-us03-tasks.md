@@ -52,11 +52,11 @@ graph LR
 - **Modelo:** `[Sonnet]` · **Skill:** `/qa-verifier` · **Depende de:** E05-US03-T01, E05-US03-T02, E03-US01-T05
 - **Archivos:** `tests/e2e/security-headers.spec.ts`
 - **Tests obligatorios (contra `pnpm start`):**
-  - [ ] `/` devuelve las 5 cabeceras con sus valores exactos
-  - [ ] La consola no muestra violaciones de CSP en `/`, `/?view=deep` y al abrir el AskPanel
-  - [ ] La página hidrata con la CSP activa (el ViewToggle funciona)
-  - [ ] Ninguna petición a `fonts.googleapis.com` ni `fonts.gstatic.com`
-  - [ ] `GET /api/ask` → 405; `POST` con `text/plain` → 415, sin trazas en el cuerpo
+  - [x] `/` devuelve las 5 cabeceras con sus valores exactos
+  - [x] La consola no muestra violaciones de CSP en `/`, `/?view=deep` y al abrir el AskPanel
+  - [x] La página hidrata con la CSP activa (el ViewToggle funciona)
+  - [x] Ninguna petición a `fonts.googleapis.com` ni `fonts.gstatic.com`
+  - [x] `GET /api/ask` → 405; `POST` con `text/plain` → 415, sin trazas en el cuerpo
 - **Verificación (PowerShell):** `pnpm build; if ($?) { pnpm playwright test tests/e2e/security-headers.spec.ts }`
 
 ## 4. Review Focus (Top 5 Modos de Fallo)

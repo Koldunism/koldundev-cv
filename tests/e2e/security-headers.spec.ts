@@ -81,6 +81,56 @@ test.describe("security headers on the real build (US-03 T03)", () => {
     expect(problems, "no CSP violations or errors").toEqual([]);
   });
 
+  test("opening Ask and streaming an answer raises no CSP violation", async ({ page }, info) => {
+    const problems: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") problems.push(message.text());
+    });
+    page.on("pageerror", (error) => problems.push(String(error)));
+
+    await page.goto("/");
+    let panel = page.getByRole("complementary", { name: "Ask this document" });
+    if (info.project.name === "mobile") {
+      // The bottom bar comes after the document, so it is the last "Ask this document" button.
+      await page.getByRole("button", { name: "Ask this document" }).last().click();
+      panel = page.getByRole("dialog", { name: "Ask this document" });
+    }
+    await panel.getByRole("button", { name: "Has he led engineering teams?" }).click();
+    await expect(panel.getByRole("link", { name: /^Source: / }).first()).toBeVisible();
+
+    expect(problems, "no CSP violations or errors").toEqual([]);
+  });
+
+  test("/api/ask answers GET with 405", async ({ request }) => {
+    const response = await request.get("/api/ask");
+    expect(response.status()).toBe(405);
+  });
+
+  test("/api/ask answers a POST from another origin with 403", async ({ request }) => {
+    const response = await request.post("/api/ask", {
+      headers: { origin: "https://evil.example" },
+      data: { question: "Has he led engineering teams?", history: [] },
+    });
+
+    expect(response.status()).toBe(403);
+    expect(await response.json()).toEqual({ code: "FORBIDDEN_ORIGIN" });
+  });
+
+  test("/api/ask answers a text/plain POST with 415 and no internal details", async ({
+    request,
+    baseURL,
+  }) => {
+    const response = await request.post("/api/ask", {
+      headers: { "content-type": "text/plain", origin: new URL(baseURL ?? "").origin },
+      data: "hello",
+    });
+
+    expect(response.status()).toBe(415);
+    const body = await response.text();
+    expect(JSON.parse(body)).toEqual({ code: "UNSUPPORTED_MEDIA_TYPE" });
+    expect(body).not.toMatch(/\bat \S+:\d+|node_modules|Error:/);
+  });
+
   test("the only request that leaves the origin is PostHog EU; fonts are self-hosted", async ({
     page,
     baseURL,
