@@ -29,7 +29,7 @@
 - **Skills y reglas fuera de este repo:** la suite pública es la única fuente de verdad. Una copia por proyecto se desincroniza (ya pasó con la regla 22). Las restricciones propias del producto están en `AGENTS.md` y `CLAUDE.md`.
 - **Historial de la suite reescrito en vez de empezar de cero:** conserva la evolución sin exponer el email del trabajo. El repo viejo de la cuenta del trabajo no se tocó.
 - **`package.json` no se toca por cosas cosméticas (p. ej. el campo `license`):** está en las rutas que disparan las evals pagas en `main`.
-- **La base legal de la transferencia UE → EE. UU. no la escribe el agente:** es una afirmación legal; queda en manos del owner (checklist ítem 4).
+- **Garantía de la transferencia UE → EE. UU.:** el owner aprobó el 2026-12-21 la frase `INTERNATIONAL_TRANSFERS` (cláusulas contractuales tipo de los DPA de Vercel, Neon y Anthropic). No se afirma la certificación DPF: no se verificó en la lista oficial para los tres.
 
 ## 4. Enfoques Probados que Fallaron (No Repetir)
 - **`git commit -F -` con here-string en PowerShell 5.1:** el mensaje termina como pathspec. Escribir el mensaje a un archivo y usar `git commit -F <archivo>`.
@@ -37,8 +37,8 @@
 - **Penpot MCP se desconecta** tras varias operaciones (timeouts): reconectar con MCP → Connect. En los boards, `page-content` es flex: insertar con `insertChild(index)`.
 
 ## 5. Bloqueos, Riesgos y Pendientes Conocidos
-- **Penpot #98:** falta terminar la pantalla móvil 14 (Key figures) y revisar la 13 (página "E03 · Ask — Mobile 375"). El código ya sigue el diseño aprobado; es registro de diseño.
-- **#20, owner:** redactar la base legal de la transferencia a EE. UU. (Neon, Anthropic), hacer la lectura final de `docs/` y ejecutar la publicación (irreversible, solo el owner). Después: protección de rama.
+- **Penpot #98:** la móvil 13 está revisada y la 14 (Key figures) completada (leyenda sin recortar, highlights `[1]`–`[3]`), pero falta exportarla para verificarla visualmente (página "E03 · Ask — Mobile 375"). Es registro de diseño: el código ya sigue el diseño aprobado.
+- **#20, owner:** hacer la lectura final de `docs/` y ejecutar la publicación (irreversible, solo el owner). Después: protección de rama.
 - **Residuo conocido (#98):** "No certifications" sigue en el documento `profile` y aterriza en el header, donde no se ve. Aceptado.
 - **E02 (#8, #9) y E04 (#14, #15):** sin tareas descompuestas.
 

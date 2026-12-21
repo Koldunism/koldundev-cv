@@ -1,7 +1,11 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { PROCESSORS, QUESTION_RETENTION_DAYS } from "@/modules/privacy/domain/privacy-policy";
+import {
+  INTERNATIONAL_TRANSFERS,
+  PROCESSORS,
+  QUESTION_RETENTION_DAYS,
+} from "@/modules/privacy/domain/privacy-policy";
 import PrivacyPage from "./page";
 
 const html = renderToStaticMarkup(createElement(PrivacyPage));
@@ -33,6 +37,12 @@ describe("/privacy notice", () => {
   it("states where the database is hosted (publish checklist item 4)", () => {
     expect(text).toContain("Neon (US)");
     expect(text).toContain("AWS us-east-1, N. Virginia");
+  });
+
+  it("states which providers process data in the US and the transfer safeguard (checklist item 4)", () => {
+    expect(text).toContain(INTERNATIONAL_TRANSFERS);
+    expect(INTERNATIONAL_TRANSFERS).toContain("Vercel, Neon and Anthropic");
+    expect(INTERNATIONAL_TRANSFERS).toContain("EU Standard Contractual Clauses");
   });
 
   it("never writes the address or the phone in the HTML (the email is assembled in the browser)", () => {
