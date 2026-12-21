@@ -19,7 +19,7 @@ let deferred: Promise<void>[] = [];
 function limiter(dailyCap = 300) {
   return new DrizzleRateLimiter({
     db,
-    secret: "integration-test-secret-0123456789abcdef",
+    secret: "i".repeat(40), // synthetic: never a value the secret scanner reads as a key
     dailyCap,
     defer: (task) => {
       deferred.push(task());
@@ -78,9 +78,9 @@ describe("DrizzleRateLimiter", () => {
 
   it("rejects every visitor once the daily budget is spent", async () => {
     const rl = limiter(2);
-    expect((await rl.consume({ feature: "ask", ip: "198.51.100.1", now: NOW })).ok).toBe(true);
-    expect((await rl.consume({ feature: "ask", ip: "198.51.100.2", now: NOW })).ok).toBe(true);
-    const third = await rl.consume({ feature: "ask", ip: "198.51.100.3", now: NOW });
+    expect((await rl.consume({ feature: "ask", ip: "192.0.2.1", now: NOW })).ok).toBe(true);
+    expect((await rl.consume({ feature: "ask", ip: "192.0.2.2", now: NOW })).ok).toBe(true);
+    const third = await rl.consume({ feature: "ask", ip: "192.0.2.3", now: NOW });
     expect(third.ok).toBe(false);
     if (!third.ok) expect(third.error.code).toBe("BUDGET_EXHAUSTED");
   });

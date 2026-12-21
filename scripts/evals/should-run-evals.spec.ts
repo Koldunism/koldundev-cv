@@ -34,9 +34,8 @@ describe("shouldRunEvals", () => {
 
   it("runs when there is no previous commit (new branch or first push)", () => {
     expect(shouldRunEvals(undefined, "abc", diffOf([]))).toBe(true);
-    expect(shouldRunEvals("0000000000000000000000000000000000000000", "abc", diffOf([]))).toBe(
-      true,
-    );
+    // GitHub's "no previous commit" SHA (built, so the phone guard does not read it as a number).
+    expect(shouldRunEvals("0".repeat(40), "abc", diffOf([]))).toBe(true);
   });
 
   it("runs when the diff cannot be read (e.g. force push)", () => {

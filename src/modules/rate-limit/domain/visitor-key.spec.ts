@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { visitorKey } from "./visitor-key";
 
-const SECRET = "test-secret-with-enough-entropy-0123456789";
+// Synthetic and obviously fake (the secret scanner must not read a test value as a real key).
+const SECRET = "t".repeat(40);
 const at = (iso: string) => new Date(iso);
 
 describe("visitorKey", () => {

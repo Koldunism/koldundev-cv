@@ -5,7 +5,7 @@ import { expect, test } from "./fixtures";
  * 429 and 503 of Ask (E03-US03) through the real /api/ask route: the E2E build's scripted
  * limiter answers by visitor IP (src/modules/ask/infrastructure/e2e-doubles.ts).
  */
-const IPS = { rateLimited: "198.51.100.29", budget: "198.51.100.53" };
+const IPS = { rateLimited: "192.0.2.29", budget: "192.0.2.53" };
 const QUESTION = "Has he led engineering teams?";
 
 async function openAsk(page: Page, info: TestInfo): Promise<Locator> {
