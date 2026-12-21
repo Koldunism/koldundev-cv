@@ -34,7 +34,7 @@ Depende de E03-US03-T01 (Drizzle configurado) y de E03-US01-T03 (puerto `Questio
 
 ### E03-US04-T02: Implementar `DrizzleQuestionLog`
 - **Modelo:** `[Opus]` · **Skill:** `/api-builder` · **Depende de:** E03-US04-T01
-- **Especificación:** `record(entry)` ignora las respuestas no completadas (`completed: false`, sin `done`); valida con Zod (`question` 1–500, `latency_ms` entero ≥ 0, `model` 1–64); en una transacción borra las filas con `created_at < now - 90 días` e inserta la nueva con `model = ASK_MODEL`. Los errores los registra `AskQuestion` sin el texto de la pregunta y no se reintenta.
+- **Especificación:** `record(entry)` ignora las respuestas no completadas (`completed: false`, sin `done`); valida con Zod (`question` 1–500, `latency_ms` entero ≥ 0, `model` 1–64); en una transacción borra las filas con `created_at < now - 90 días` e inserta la nueva con el modelo que respondió (`entry.model`, informado por el gateway desde `message_start` y cada bloque `fallback`), o `ASK_MODEL` si no llegó ninguno (#97). Los errores los registra `AskQuestion` sin el texto de la pregunta y no se reintenta.
 - **Tests obligatorios (integración):**
   - [ ] Una respuesta completada inserta una fila con los campos de US-04 y sin IP
   - [ ] Una respuesta abortada no inserta nada

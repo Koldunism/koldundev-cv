@@ -38,6 +38,7 @@ export class AskQuestion {
     let answer = "";
     let providerRefused = false;
     let completed = false;
+    let model: string | null = null;
     const cited = new Set<string>();
 
     try {
@@ -63,6 +64,8 @@ export class AskQuestion {
           answer = STANDARD_REFUSAL;
           cited.clear();
           yield { type: "text", text: STANDARD_REFUSAL };
+        } else if (chunk.kind === "model") {
+          model = chunk.model;
         } else {
           break;
         }
@@ -88,6 +91,7 @@ export class AskQuestion {
         refused: providerRefused || isRefusal(answer),
         latencyMs: clock.now().getTime() - started.getTime(),
         completed,
+        model,
       });
     }
   }

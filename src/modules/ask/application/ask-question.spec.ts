@@ -114,6 +114,33 @@ describe("AskQuestion", () => {
     ]);
   });
 
+  it("logs the model that answered: the last one the gateway reported", async () => {
+    const gateway = new ScriptedGateway(
+      chunks(
+        { kind: "model", model: "claude-opus-5-5" },
+        { kind: "text", text: "Partial " },
+        { kind: "model", model: "claude-opus-4-8" },
+        { kind: "text", text: "answer." },
+        { kind: "end" },
+      ),
+    );
+    const { useCase, log } = setup(gateway);
+    const events = await collect(useCase);
+
+    // The model is internal: it is never streamed to the visitor.
+    expect(events.map((event) => event.type)).toEqual(["text", "text", "done"]);
+    expect(log.entries).toEqual([
+      expect.objectContaining({ model: "claude-opus-4-8", answerChars: 15, completed: true }),
+    ]);
+  });
+
+  it("logs no model when the gateway reported none", async () => {
+    const gateway = new ScriptedGateway(chunks({ kind: "text", text: "Answer." }, { kind: "end" }));
+    const { useCase, log } = setup(gateway);
+    await collect(useCase);
+    expect(log.entries).toEqual([expect.objectContaining({ model: null })]);
+  });
+
   it("drops citations to unknown sections and repeated citations", async () => {
     const gateway = new ScriptedGateway(
       chunks(

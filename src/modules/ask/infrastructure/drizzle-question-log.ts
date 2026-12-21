@@ -20,7 +20,8 @@ const RowSchema = z.strictObject({
  * whatever is older than 90 days, in the same transaction, so retention needs no cron.
  */
 export class DrizzleQuestionLog implements QuestionLog {
-  constructor(private readonly deps: { db: Db; model: string; now?: () => Date }) {}
+  /** `requestedModel` is stored when the gateway did not report the model that answered. */
+  constructor(private readonly deps: { db: Db; requestedModel: string; now?: () => Date }) {}
 
   async record(entry: QuestionLogEntry): Promise<void> {
     if (!entry.completed) return;
@@ -29,7 +30,7 @@ export class DrizzleQuestionLog implements QuestionLog {
       refused: entry.refused,
       citationsCount: entry.citationsCount,
       latencyMs: Math.round(entry.latencyMs),
-      model: this.deps.model,
+      model: entry.model ?? this.deps.requestedModel,
     });
     const now = this.deps.now?.() ?? new Date();
     await this.deps.db.transaction(async (tx) => {

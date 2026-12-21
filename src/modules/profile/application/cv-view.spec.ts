@@ -84,6 +84,7 @@ describe("toCvView", () => {
       "name",
       "role",
       "sectionIds",
+      "sections",
       "stack",
       "summary",
       "timezone",
