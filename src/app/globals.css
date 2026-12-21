@@ -155,6 +155,24 @@
   /* biome-ignore-end lint/complexity/noImportantStyles: end of the reduced-motion reset. */
 }
 
+/*
+ * Room for the Ask dock (E03), reserved from the first paint so nothing moves when it hydrates:
+ * the bottom bar below 1280 px, the 400 px aside (+ 24 px margin + 8 px gap) from 1280 px up.
+ * Without scripting there is no dock, and print never shows it.
+ */
+@media screen and (scripting: enabled) {
+  body:has([data-ask-dock]) {
+    padding-bottom: 4.5rem;
+  }
+}
+
+@media screen and (scripting: enabled) and (width >= 80rem) {
+  body:has([data-ask-dock]) {
+    padding-bottom: 0;
+    padding-right: 27rem;
+  }
+}
+
 /* Without scripting the placeholders that reserve space for the client-only CTAs are dead weight. */
 @media (scripting: none) {
   .js-placeholder {

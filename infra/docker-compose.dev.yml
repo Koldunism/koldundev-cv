@@ -1,48 +1,25 @@
 services:
   postgres:
-    image: postgres:16-alpine
-    container_name: app_dev_postgres
+    # Same major as the Neon project (PostgreSQL 17). Host port 5433: 5432 is often taken by a
+    # native PostgreSQL install. The credentials only exist on this machine.
+    image: postgres:17-alpine
+    container_name: koldundev_cv_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: app
-      POSTGRES_PASSWORD: app_dev_password
-      POSTGRES_DB: app_dev
+      POSTGRES_USER: cv
+      POSTGRES_PASSWORD: cv
+      POSTGRES_DB: koldundev_cv
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - pg_dev_data:/var/lib/postgresql/data
+      # Creates the separate database the integration tests wipe (koldundev_cv_test).
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U app -d app_dev"]
+      test: ["CMD-SHELL", "pg_isready -U cv -d koldundev_cv"]
       interval: 5s
       timeout: 5s
       retries: 10
 
-  mailpit:
-    image: axllent/mailpit:latest
-    container_name: app_dev_mailpit
-    restart: unless-stopped
-    ports:
-      - "1025:1025" # SMTP local para Better Auth / emails transaccionales
-      - "8025:8025" # Interfaz web en http://localhost:8025
-
-  mongodb:
-    image: mongo:7
-    container_name: app_dev_mongo
-    profiles: ["mongo"]
-    restart: unless-stopped
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: app
-      MONGO_INITDB_ROOT_PASSWORD: app_dev_password
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongo_dev_data:/data/db
-    healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
 volumes:
   pg_dev_data:
-  mongo_dev_data:

@@ -2,14 +2,15 @@
 
 import { outlineButton } from "../../_shared/button-styles";
 import { useIsClient } from "../../_shared/use-is-client";
+import { openAsk } from "../_lib/ask-events";
 
 const base = "inline-flex min-h-11 items-center rounded-sm px-4 font-mono text-ui md:min-h-10";
 const primary = `${base} bg-text-primary text-on-ink`;
 const secondary = outlineButton;
 
 /**
- * Real buttons exist only in the browser: without JavaScript they would do nothing. The panels
- * they open arrive with E03 (Ask) and E04 (Job Fit), so for now they are visible but disabled.
+ * Real buttons exist only in the browser: without JavaScript they would do nothing. "Ask this
+ * document" opens the Ask dock (E03); Job Fit arrives with E04, so its button stays disabled.
  *
  * Before hydration (and for the whole life of a no-JS page that supports `scripting: none`)
  * invisible placeholders with the same text reserve the exact space, so Email and LinkedIn do
@@ -31,12 +32,7 @@ export function InteractiveCtas() {
   }
   return (
     <>
-      <button
-        type="button"
-        disabled
-        title="Coming soon"
-        className={`${primary} disabled:cursor-not-allowed disabled:opacity-60`}
-      >
+      <button type="button" onClick={() => openAsk("hero")} className={primary}>
         Ask this document
       </button>
       <button

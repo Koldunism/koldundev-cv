@@ -121,6 +121,7 @@ graph LR
 
 ### E03-US01-T06: Construir el AskPanel con streaming, citas y estados
 - **Modelo:** `[Sonnet]` · **Skill:** `/ui-builder` · **Depende de:** E03-US01-T01, E01-US03-T02 (`track`), E01-US03-T01 (anclas)
+- **Diseño:** Penpot `New File 1`, páginas `E03 · Ask — Desktop 1440 / Tablet 768 / Mobile 375` (estados empty, loading, thinking, answer, refusal, validation, error, long, citation, minimized). Aprobado por el owner el 2026-12-20.
 - **Archivos:** `ask/*.tsx`, `ask-stream-client.ts`, `tests/e2e/ask.spec.ts`
 - **Especificación:**
   - Vacío: "Ask this document", subtítulo, 3 preguntas sugeridas (A-06: "Has he led engineering teams?", "What did he build at Santander?", "Is he open to remote or hybrid roles?") y el aviso de privacidad.
@@ -131,8 +132,9 @@ graph LR
   - Móvil (375 px): *bottom sheet*; al pulsar un chip se minimiza y hace scroll al `§`.
   - Historial en memoria (máx. 10 turnos enviados).
   - `track('chat_started', { entry_point })` en la primera pregunta; `track('chat_answer_received', { latency_ms, citations_count, refused, turn_index })` al recibir `done`.
-- **Tests obligatorios (E2E con `page.route('/api/ask')` devolviendo NDJSON fijo):**
-  - [ ] Pregunta sugerida → texto progresivo + chip "§2.1 UBIX" que lleva a `#exp-ubix`
+- **Implementación (2026-12-21):** los E2E corren contra la ruta `/api/ask` real con los dobles de `E2E=1` (marcadores en la pregunta, `src/modules/ask/infrastructure/e2e-doubles.ts`), porque `.claude/rules/40-testing-tdd.md` prohíbe mockear el backend propio con `page.route`. El chip usa el nombre corto de la empresa del contenido del CV (`shortName: "UBIX"`, decisión del owner 2026-12-21): "§1.1 UBIX". Bugs encontrados con clics reales y cubiertos: doble clic en Send cancelaba la pregunta y Stop la reenviaba.
+- **Tests obligatorios (E2E contra la ruta real con dobles `E2E=1`):**
+  - [ ] Pregunta sugerida → texto progresivo + chip "§1.1 UBIX" que lleva a `#exp-ubix`
   - [ ] 501 caracteres → mensaje de validación, ninguna petición enviada
   - [ ] Doble clic en Send → una sola petición
   - [ ] Respuesta `error UPSTREAM_ERROR` → copy + [Retry] reenvía

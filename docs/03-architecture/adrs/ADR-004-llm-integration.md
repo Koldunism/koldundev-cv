@@ -37,6 +37,8 @@
    - Errores tipados del SDK (rate limit, sobrecarga o conexión) → `UpstreamError` (502) con reintento desde la UI.
    - Timeouts explícitos por ruta, coherentes con `maxDuration` (ADR-001).
 6. **Fidelidad verificable:** la batería adversarial y de fuera de alcance (Ask) y un set de descripciones de puesto reales (Job Fit) se ejecutan en CI con el modelo real **solo en la rama principal o de forma manual** (cuesta dinero; requiere el secreto en GitHub Actions). En los PR se usan dobles de prueba del `LlmGateway`.
+   - **Ámbito de la llamada real (decisión del owner, 2026-12-21):** en un push a `main` la batería llama al modelo solo si cambió algo que puede cambiar una respuesta (`src/modules/ask/`, `src/modules/profile/`, `src/shared/contracts/`, `evals/`, `scripts/evals/`, `package.json`, `pnpm-lock.yaml`; lista en `scripts/evals/should-run-evals.ts`). Si no, el job termina en verde sin llamar y la cadena de deploy no cambia. Ante la duda (sin commit previo, diff ilegible) se ejecuta; la ejecución manual siempre llama al modelo.
+   - **Los tests del repo nunca llaman a servicios reales:** `vitest.setup.ts` borra las credenciales y bloquea el HTTP saliente; los tests de integración solo aceptan una base local; los E2E usan dobles (`E2E=1`). Lo comprueba `src/shared/testing/no-real-integrations.spec.ts`.
 
 ## 3. Alternativas Evaluadas
 | Opción | Ventajas | Desventajas / Riesgos |

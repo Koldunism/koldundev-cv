@@ -116,11 +116,23 @@ describe("toCvView", () => {
       expect(utn?.period).toBe("Mar 2020 – Dec 2023");
     });
 
-    it("lists every anchor target once in sectionIds, and each is a real item id", () => {
+    it("lists every anchor target once in sectionIds: item ids and the §n section anchors", () => {
       const view = toCvView(cv, build);
-      const expected = citableIdsOf(cv);
+      // §1 Experience · §2 Education · §3 Skills · §4 Languages · §5 Certifications only if any.
+      const sections = cv.certifications.length > 0 ? 5 : 4;
+      const anchors = Array.from({ length: sections }, (_, index) => `s${index + 1}`);
+      const expected = [...citableIdsOf(cv), ...anchors];
       expect([...view.sectionIds].sort()).toEqual([...expected].sort());
       expect(new Set(view.sectionIds).size).toBe(view.sectionIds.length);
+    });
+
+    it("includes every section an Ask citation can point to, except the shared header", async () => {
+      const { toCitationDocuments, PROFILE_SECTION_ID } = await import("./to-citation-documents");
+      const view = toCvView(cv, build);
+      for (const document of toCitationDocuments(cv)) {
+        if (document.sectionId === PROFILE_SECTION_ID) continue;
+        expect(view.sectionIds, document.label).toContain(document.sectionId);
+      }
     });
 
     it("keeps every highlight reference resolvable through sectionIds", () => {

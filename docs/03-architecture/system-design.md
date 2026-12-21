@@ -54,7 +54,8 @@ JobFitRequest   = { jobDescription: string(200..6000) }
 // Ask stream (NDJSON, one JSON object per line)
 AskStreamEvent  =
   | { type: 'text', text: string }
-  | { type: 'citation', sectionId: SectionId, label: string }   // e.g. "§2.1 UBIX"
+  | { type: 'citation', sectionId: SectionId, label: string }   // e.g. "§1.1 UBIX"
+  | { type: 'retract' }   // provider refused mid-answer: drop the text and citations streamed so far
   | { type: 'done', refused: boolean, citationsCount: number, latencyMs: number }
   | { type: 'error', code: DomainErrorCode, retryAfterSec?: number }
 

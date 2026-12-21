@@ -47,7 +47,9 @@ test.describe("summary view (US-02)", () => {
       );
     }
 
-    await expect(page.getByRole("button", { name: "Ask this document" })).toBeVisible();
+    await expect(
+      page.getByRole("main").getByRole("button", { name: "Ask this document" }),
+    ).toBeVisible();
     await expect(page.getByRole("button", { name: "Check fit with your role" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Email" })).toHaveAttribute("href", /^mailto:/);
     await expect(page.getByRole("link", { name: "LinkedIn", exact: true })).toHaveAttribute(
@@ -150,7 +152,10 @@ test.describe("responsive layout", () => {
       test.skip(testInfo.project.name !== "desktop", "viewports are set explicitly here");
       await page.setViewportSize(viewport);
       await page.goto("/");
-      await expect(page.getByRole("button", { name: "Ask this document" })).toBeVisible();
+      // The document's own CTA: below 1280 px the Ask dock adds a second one in the bottom bar.
+      await expect(
+        page.getByRole("main").getByRole("button", { name: "Ask this document" }),
+      ).toBeVisible();
 
       const layout = await page.evaluate(() => {
         const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect();

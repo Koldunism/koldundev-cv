@@ -18,6 +18,7 @@ exports[`loadCv > is deterministic (same content, same serialized object) 1`] = 
     {
       "id": "exp-ubix",
       "company": "UBIX Now",
+      "shortName": "UBIX",
       "title": "Lead Software Engineer",
       "start": "2024-06",
       "end": null,

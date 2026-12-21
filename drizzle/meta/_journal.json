@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797850937904,
+      "tag": "0000_rate_limit_buckets",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797851266910,
+      "tag": "0001_ask_questions",
+      "breakpoints": true
+    }
+  ]
+}
