@@ -13,6 +13,15 @@ export function parseViewParam(value: string | string[] | undefined): ViewMode {
   return first === "deep" ? "deep" : "summary";
 }
 
+/**
+ * `s1…sN` anchors of the deep view's sections (deep-view.tsx): Experience, Education, Skills,
+ * Languages and, only when there are any, Certifications. Ask cites Languages as `#s4`.
+ */
+function sectionAnchorsOf(cv: CvContent): string[] {
+  const count = cv.certifications.length > 0 ? 5 : 4;
+  return Array.from({ length: count }, (_, index) => `s${index + 1}`);
+}
+
 /** Figure and caption of the "built in Nh" stat, resolved from git at build time (A-02). */
 export type BuildStat = { figure: string; caption: string };
 
@@ -113,6 +122,6 @@ export function toCvView(cv: CvContent, build: BuildStat | null): CvView {
       issuer: item.issuer,
       date: formatMonth(item.date),
     })),
-    sectionIds: citableIdsOf(cv),
+    sectionIds: [...citableIdsOf(cv), ...sectionAnchorsOf(cv)],
   };
 }

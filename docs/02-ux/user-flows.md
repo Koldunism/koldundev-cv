@@ -60,7 +60,7 @@ flowchart LR
 ---
 
 ## F2 — Ask this document (E-03)
-- **Punto de entrada:** botón "Ask this document" (aside fijo en desktop; botón fijo inferior que abre un *bottom sheet* en móvil) o una pregunta sugerida.
+- **Punto de entrada:** botón "Ask this document" del documento, el aside fijo (desde 1280px) o la barra inferior fija que abre un *bottom sheet* (por debajo de 1280px, tablet incluida), o una pregunta sugerida. Diseño aprobado en Penpot (páginas E03 Desktop / Tablet / Mobile, 2026-12-20); implementado en `src/app/(cv)/_components/ask/`.
 - **Objetivo del usuario:** resolver una duda concreta sin leer todo el CV y comprobar la respuesta en la fuente.
 
 ```mermaid
@@ -74,19 +74,24 @@ flowchart TD
     F --> G{Server result}
     G -->|Answer with citations| H[Answer + CitationChips]
     G -->|Out of scope| I[Polite refusal<br/>+ suggestions]
-    G -->|429 rate limit| J[Rate-limit notice<br/>with retry time]
+    G -->|429 rate limit| J[Rate-limit notice<br/>countdown, input paused]
+    J -->|Countdown ends| C
+    G -->|503 daily budget| M[Resting for today<br/>input closed]
     G -->|5xx / timeout| K[Error + Retry<br/>keeps question]
-    H -->|Click chip| L[Scroll + highlight §]
+    F -->|Stop| C
+    H -->|Click chip| L[Deep view + scroll<br/>+ highlight §]
+    L -->|Below 1280px| N[Sheet minimized<br/>bar: last question + Expand]
+    N -->|Expand| H
     K -->|Retry| F
 ```
 
 **Estados:**
 | Estado | Comportamiento y copy |
 | :--- | :--- |
-| **Vacío** (primera vez) | Título "Ask this document". Subtítulo: "Answers come only from my verified CV data, and each one cites its source." 3 preguntas sugeridas (chips): "Has he led engineering teams?", "What did he build at Santander?", "Is he open to relocation or only remote?". Aviso encima del input: "Please don't include personal data. Questions are stored for up to 90 days to improve answers. → Privacy". |
-| **Cargando** | La pregunta aparece al instante en el hilo (`> question`, mono). Debajo, un skeleton de 2 líneas hasta el primer token; después, el texto entra por streaming. El botón "Send" pasa a `loading` (ancho fijo) y se puede cancelar ("Stop"). Si no llega el primer token en 8 s: "Still thinking…". |
-| **Error recuperable** | **Validación:** "Type a question (max 500 characters)." con el contador en rojo y el texto conservado. **Límite de peticiones (429):** "You've reached the question limit for now. Try again in {mm:ss}, or read the full CV below." El input queda deshabilitado con cuenta atrás. **Fallo del servidor o timeout:** "Something went wrong on my side. Your question is still here." con [Retry]. **Tope global diario alcanzado:** "Ask is resting for today (daily budget reached). The full CV and Job Fit's evidence are below." |
-| **Datos reales** | Respuesta en `body` con 1–3 `CitationChip` (`→ §2.1 UBIX`). Las respuestas largas (≈ 150 palabras, el máximo permitido por `max_tokens`) hacen scroll dentro del panel, no de la página. **Negativa (fuera de alcance o *injection*):** "That isn't in Juan's verified CV data, so I won't guess. You could ask about his experience, stack, availability or education." (Voice: the UI copy is first person from Juan; the assistant always talks about Juan in third person and never pretends to be him.) Sin cita, y el evento registra `refused: true`. Hilo de hasta 10 turnos por sesión; después: "Start a new conversation" (sin memoria entre sesiones). |
+| **Vacío** (primera vez) | Título "Ask this document". Subtítulo: "Answers come only from my verified CV data, and each one cites its source." 3 preguntas sugeridas (chips): "Has he led engineering teams?", "What did he build at Santander?", "Is he open to remote or hybrid roles?". Aviso debajo del input: "Please don't include personal data. Questions are stored for up to 90 days to improve answers. → Privacy". |
+| **Cargando** | La pregunta aparece al instante en el hilo (`> question`, mono). Debajo, un skeleton de 2 líneas hasta el primer token; después, el texto entra por streaming. "Send" se reemplaza por "Stop" en el mismo lugar; Stop cancela la petición y devuelve la pregunta al input (un doble clic en Send no la cancela). Si no llega el primer token en 8 s: "Still thinking…". |
+| **Error recuperable** | **Validación:** "Type a question (max 500 characters)." con el contador en rojo y el texto conservado. **Límite de peticiones (429):** "You've reached the question limit for now. Try again in {mm:ss}, or read the full CV below." El input queda deshabilitado con cuenta atrás (placeholder "Questions paused — mm:ss") y al terminar recupera la pregunta. **Fallo del servidor o timeout:** "Something went wrong on my side. Your question is still here." con [Retry]. **Tope global diario alcanzado:** "Ask is resting for today (daily budget reached). The full CV and Job Fit's evidence are below." Input cerrado con el placeholder "Back tomorrow (00:00 UTC)". Un error a mitad de respuesta descarta el texto parcial. |
+| **Datos reales** | Respuesta en `body` con 1–3 `CitationChip` (`→ §1.1 UBIX`: nombre corto de la empresa si el CV lo define, si no el nombre completo, ej. `§1.2 Santander Tecnología Argentina`) y la línea "X.X s · N source(s)". La respuesta completa se anuncia una vez por `aria-live`. Las respuestas largas (≈ 150 palabras, el máximo permitido por `max_tokens`) hacen scroll dentro del panel, no de la página. **Negativa (fuera de alcance o *injection*):** "That isn't in Juan's verified CV data, so I won't guess. You could ask about his experience, stack, availability or education." (Voice: the UI copy is first person from Juan; the assistant always talks about Juan in third person and never pretends to be him.) Sin cita, y el evento registra `refused: true`. El hilo visible no tiene tope; al modelo se envían como contexto solo los últimos 10 turnos (5 preguntas y respuestas). Sin memoria entre sesiones: recargar la página empieza de cero. |
 
 **Puntos de abandono:** sin respuesta visible en 3 s (se mitiga con el streaming y el skeleton); pensar que la IA inventa (se mitiga con las citas y el subtítulo); el *bottom sheet* tapando el contenido citado (al pulsar una cita, el sheet se minimiza y hace scroll a la sección).
 

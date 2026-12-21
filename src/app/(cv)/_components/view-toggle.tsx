@@ -11,7 +11,8 @@ import {
   resolveInitialView,
 } from "../_lib/view-state";
 
-const HIGHLIGHT_CLASS = "bg-bg-subtle";
+// Approved in Penpot (E03 · citation): subtle background plus a 2 px accent outline, for 2 s.
+const HIGHLIGHT_CLASSES = ["bg-bg-subtle", "outline-2", "outline-accent-primary"];
 const HIGHLIGHT_MS = 2000;
 
 const OPTIONS: { mode: ViewMode; label: string }[] = [
@@ -97,11 +98,14 @@ export function ViewToggle({ summary, deep, sectionIds }: ViewToggleProps) {
     const element = document.getElementById(target.id);
     if (!element) return;
     element.scrollIntoView();
-    element.classList.add(HIGHLIGHT_CLASS);
-    const timer = window.setTimeout(() => element.classList.remove(HIGHLIGHT_CLASS), HIGHLIGHT_MS);
+    element.classList.add(...HIGHLIGHT_CLASSES);
+    const timer = window.setTimeout(
+      () => element.classList.remove(...HIGHLIGHT_CLASSES),
+      HIGHLIGHT_MS,
+    );
     return () => {
       window.clearTimeout(timer);
-      element.classList.remove(HIGHLIGHT_CLASS);
+      element.classList.remove(...HIGHLIGHT_CLASSES);
     };
   }, [target, mode]);
 

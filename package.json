@@ -15,16 +15,21 @@
     "lint": "biome check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "eval:ask": "echo \"eval:ask pending: the adversarial battery arrives with E03-US02-T02\"",
+    "eval:ask": "tsx --conditions=react-server scripts/evals/ask-evals-cli.ts",
     "prepublish:check": "node scripts/prepublish-check.ts",
-    "db:generate": "echo \"db:generate pending: added by E03-US03-T01 (/db-modeler)\"",
-    "db:migrate": "echo \"db:migrate pending: added by E03-US03-T01 (/db-modeler)\""
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "questions:list": "node scripts/questions-list.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "drizzle-orm": "^0.45.4",
     "next": "16.5.3",
+    "pg": "^8.23.1",
     "posthog-js": "^1.467.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -32,12 +37,15 @@
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "^5.1.2",
+    "drizzle-kit": "^0.31.11",
     "ecc-agentshield": "1.6.0",
     "lefthook": "^2.3.3",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },

@@ -69,6 +69,7 @@ graph LR
 
 ### E03-US03-T04: Mostrar los estados de límite (429) y presupuesto (503) en el AskPanel
 - **Modelo:** `[Sonnet]` · **Skill:** `/ui-builder` · **Depende de:** E03-US01-T06
+- **Diseño:** Penpot `New File 1`, estados `ratelimit` y `budget` de las páginas `E03 · Ask — Desktop 1440 / Tablet 768 / Mobile 375`. Aprobado por el owner el 2026-12-20.
 - **Archivos:** `rate-limit-notice.tsx`, `tests/e2e/ask-rate-limit.spec.ts`
 - **Especificación:** 429 → "You've reached the question limit for now. Try again in {mm:ss}, or read the full CV below.", input deshabilitado, cuenta atrás cada 1 s desde `retryAfterSec` que rehabilita el input en 0. 503 → "Ask is resting for today (daily budget reached). The full CV and Job Fit's evidence are below." `track('chat_rate_limited', { feature: 'chat' })` en ambos casos.
 - **Tests obligatorios (E2E con `page.route` y `page.clock`):**

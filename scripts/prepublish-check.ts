@@ -73,8 +73,15 @@ const ALLOWED_PERSONAL_DATA: { file: RegExp; checks: string[]; reason: string }[
   },
 ];
 
-/** Files whose digits are not phone numbers (lockfile hashes, build output of fixtures). */
-const SKIP_CONTENT = [/(^|\/)pnpm-lock\.yaml$/, /\.(png|jpe?g|webp|ico|woff2?|svg)$/];
+/**
+ * Files whose digits are not phone numbers (lockfile hashes, build output of fixtures, and the
+ * ids and timestamps Drizzle Kit writes into its migration metadata).
+ */
+const SKIP_CONTENT = [
+  /(^|\/)pnpm-lock\.yaml$/,
+  /\.(png|jpe?g|webp|ico|woff2?|svg)$/,
+  /^drizzle\/meta\/[^/]+\.json$/,
+];
 
 export function forbiddenTracked(files: string[]): Finding[] {
   return files

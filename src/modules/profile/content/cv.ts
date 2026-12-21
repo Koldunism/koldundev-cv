@@ -19,6 +19,7 @@ export const cv = {
     {
       id: "exp-ubix",
       company: "UBIX Now",
+      shortName: "UBIX",
       title: "Lead Software Engineer",
       start: "2024-06",
       end: null,

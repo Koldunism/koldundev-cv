@@ -2,6 +2,7 @@ import { formatBuildStat } from "@/modules/build-insights/domain/build-hours";
 import { getBuildHours } from "@/modules/build-insights/infrastructure/git-build-hours";
 import { toCvView } from "@/modules/profile/application/cv-view";
 import { loadCv } from "@/modules/profile/infrastructure/load-cv";
+import { AskDock } from "./_components/ask/ask-dock";
 import { CvHeader } from "./_components/cv-header";
 import { DeepView } from "./_components/deep-view";
 import { DocFooter } from "./_components/doc-footer";
@@ -49,6 +50,7 @@ export default function HomePage() {
         </article>
       </main>
       <DocFooter view={view} rev={rev} />
+      <AskDock />
     </>
   );
 }

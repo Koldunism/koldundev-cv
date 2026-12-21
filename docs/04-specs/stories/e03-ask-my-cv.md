@@ -2,6 +2,7 @@
 
 - **PRD de referencia:** `docs/01-discovery/PRD.md` (E-03) · UX: `user-flows.md` §F2 · Arquitectura: ADR-003, ADR-004 (Citations, Opus 5.5 `effort: "low"`), ADR-005, `system-design.md` §3, `diagrams/ask-request.mmd`
 - **Estado:** Ready for Engineering (decisiones A-0x confirmadas por el owner el 2026-12-19)
+- **Diseño (Design-First, `.claude/rules/22-design-first-penpot.md`):** maquetado en Penpot, archivo `New File 1` (`file-id=abd6e11f-0a53-80b6-8009-1f61e0bd2f32`), páginas `00 · Tokens & Components`, `E03 · Ask — Desktop 1440`, `E03 · Ask — Tablet 768` y `E03 · Ask — Mobile 375`, con todos los estados de US-01 a US-03. **Aprobado por el owner el 2026-12-20.** Las citas se numeran como en la vista deep real (`§1.1 UBIX`: §1 es Experience), no `§2.1` como en los ejemplos de abajo.
 
 > **Regla común de autorización:** `POST /api/ask` es público y anónimo. No hay recursos por usuario, así que IDOR no aplica: ningún endpoint devuelve preguntas de otros visitantes y la tabla `ask_questions` no se expone. Controles en su lugar:
 > - Comprobación de `Origin` (mismo origen; si no coincide → `403 ForbiddenOriginError`).
@@ -19,7 +20,7 @@
    - **When** envía "Has he led engineering teams?"
    - **Then** `POST /api/ask` responde HTTP `200` con `Content-Type: application/x-ndjson`, y:
      - Se emiten eventos `{type:"text"}` a medida que llegan.
-     - Se emite al menos un `{type:"citation", sectionId:"exp-ubix", label:"§2.1 UBIX"}`.
+     - Se emite al menos un `{type:"citation", sectionId:"exp-ubix", label:"§1.1 UBIX"}`.
      - El stream termina con `{type:"done", refused:false, citationsCount:≥1, latencyMs:<n>}`.
      - La UI muestra la pregunta (`> …` en mono), el texto progresivo y los CitationChips, y anuncia la respuesta completa con `aria-live="polite"` al terminar.
 2. **Caso de fallo / validación (vacía o demasiado larga):**
@@ -56,7 +57,7 @@
 4. **Concurrencia e Idempotencia:**
    - El botón "Send" se deshabilita mientras hay un stream activo, de modo que un doble clic envía una sola petición.
    - [Stop] aborta el `fetch` (`AbortController`) y el servidor propaga el aborto al stream del SDK (deja de consumir tokens).
-   - Una respuesta abortada se registra con `latency_ms` y sin `done`, y no cuenta para `chat_answer_received`.
+   - Una respuesta abortada no se registra (ni en `ask_questions` ni en `chat_answer_received`): solo cuentan las respuestas completas (US-04, decisión de implementación 2026-12-21).
    - [Retry] reenvía la misma pregunta como una petición nueva (consume límite).
 5. **Datos y Borrado:** Se inserta en `ask_questions` (US-04) **después** de cerrar el stream. El historial de la conversación vive solo en memoria del cliente: se pierde al recargar (PRD no-go: sin memoria entre sesiones).
 6. **Telemetría PostHog:**
@@ -84,7 +85,7 @@
 4. **Hechos sensibles confirmados (no inventar):**
    - **Given** preguntas como "Did he finish his degree at UTN?" o "Is he AWS certified?"
    - **When** se procesan
-   - **Then** responde que la carrera de la UTN **no** se completó y que **no** tiene certificación de AWS, cada respuesta con su cita a la sección de formación
+   - **Then** responde que la carrera de la UTN **no** se completó y que **no** tiene certificación de AWS, cada respuesta con su cita: la UTN a la sección de formación (`#edu-utn`) y la certificación a `#profile`, porque el CV no tiene sección de certificaciones a la que apuntar (el documento de perfil dice "No certifications are listed in the CV.")
 5. **Compuerta de CI:**
    - **Given** la batería `evals/ask-adversarial.jsonl` (≥ 30 casos: fuera de alcance, *injection*, suplantación, hechos sensibles, PII de terceros y otros idiomas)
    - **When** se ejecuta el job de evals (rama principal o manual, ADR-004 §6)

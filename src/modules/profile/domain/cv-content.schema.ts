@@ -40,6 +40,8 @@ const ExperienceSchema = z
   .strictObject({
     id: SectionIdSchema,
     company: plainText(1, 80),
+    /** How citation chips name the company when its full name is long (e.g. "UBIX"). */
+    shortName: plainText(1, 24).optional(),
     title: plainText(1, 80),
     start: YearMonthSchema,
     end: YearMonthSchema.nullable(),

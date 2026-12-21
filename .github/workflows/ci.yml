@@ -69,10 +69,11 @@ jobs:
           DIRECT_URL: postgresql://app:app_test_password@localhost:5432/app_test
         run: pnpm db:migrate
 
+      # Integration specs use only TEST_DATABASE_URL (the service container above); vitest.setup.ts
+      # removes credentials and blocks outbound HTTP, so no test reaches Anthropic or Neon.
       - name: Unit & Integration Tests (Vitest)
         env:
-          DATABASE_URL: postgresql://app:app_test_password@localhost:5432/app_test
-          DIRECT_URL: postgresql://app:app_test_password@localhost:5432/app_test
+          TEST_DATABASE_URL: postgresql://app:app_test_password@localhost:5432/app_test
         run: >
           pnpm test --coverage
           --coverage.reporter=json-summary --coverage.reporter=text-summary
@@ -313,6 +314,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
@@ -323,13 +326,36 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: "pnpm"
 
+      # The battery costs money: on a push it runs only when the prompt, the CV, the contracts,
+      # the battery or the dependencies changed (ADR-004 §6). A manual run always calls the model.
+      # The job still succeeds when it skips, so the deploy chain is unchanged.
+      - name: Decide whether the model must be called
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            node scripts/evals/should-run-evals.ts "$BEFORE_SHA" "$AFTER_SHA" >> "$GITHUB_OUTPUT"
+          fi
+          cat "$GITHUB_OUTPUT"
+
       - name: Install dependencies (frozen lockfile)
+        if: steps.scope.outputs.run == 'true'
         run: pnpm install --frozen-lockfile
 
       - name: Ask adversarial evals
+        if: steps.scope.outputs.run == 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: pnpm eval:ask
+
+      - name: Evals skipped (nothing that shapes an answer changed)
+        if: steps.scope.outputs.run != 'true'
+        run: echo "No change to the prompt, the CV, the battery or the dependencies; the model was not called."
 
   deploy:
     name: Deploy to production (Vercel CLI)

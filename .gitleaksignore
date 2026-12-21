@@ -1,0 +1,5 @@
+# Reviewed false positives (gitleaks fingerprint: commit:file:rule:line).
+# Synthetic HMAC secrets in tests of commit 75554df (PR #100); later commits use repeated
+# characters instead. Never add a real credential here: rotate it.
+75554dfa5b2a87c26796dab880d0435ca0d8b476:src/modules/rate-limit/domain/visitor-key.spec.ts:generic-api-key:4
+75554dfa5b2a87c26796dab880d0435ca0d8b476:src/modules/rate-limit/infrastructure/drizzle-rate-limiter.int.spec.ts:generic-api-key:22
