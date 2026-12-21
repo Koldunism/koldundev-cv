@@ -59,7 +59,7 @@ Validar, dentro del apetito de **un fin de semana (19–20 dic 2026)**, que una 
 | `chat_answer_received` | El servidor completa una respuesta | `latency_ms`, `citations_count`, `refused` (bool), `turn_index` |
 | `chat_rate_limited` | Una petición de chat o de Job Fit es rechazada por límite | `feature` (`chat`\|`job_fit`) |
 | `job_fit_completed` | Job Fit devuelve el análisis | `requirements_count`, `matched_count`, `gap_count`, `latency_ms` |
-| `build_artifact_opened` | Clic en un documento o métrica de "How this was built" | `artifact` (`idea_brief`\|`market_research`\|`prd`\|`adr`\|`stories`\|`ci_run`\|`repo`) |
+| `build_artifact_opened` | Clic en un documento o métrica de "How this was built" | `artifact` (`idea_brief`\|`market_research`\|`prd`\|`ux`\|`system_design`\|`adr`\|`stories`\|`tasks`\|`release`\|`ci_run`\|`repo`\|`suite`) |
 | `contact_clicked` | Clic en email o LinkedIn | `channel` (`email`\|`linkedin`) |
 
 > El **texto** de las preguntas nunca va a PostHog: solo se guarda en Neon (ver Privacidad). El texto de las descripciones de puesto no se guarda en ningún sitio.

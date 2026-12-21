@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PAGE_ANCHORS } from "@/modules/profile/application/cv-sections";
 import type { CvView } from "@/modules/profile/application/cv-view";
 
@@ -33,7 +34,17 @@ export function ImpactStats({ stats }: { stats: CvView["impactStats"] }) {
             <span className="font-serif text-display-stat lining-nums tabular-nums">
               {stat.figure}
             </span>
-            <span className="font-mono text-caption text-text-muted">{stat.caption}</span>
+            {stat.href ? (
+              <Link
+                href={stat.href}
+                className="font-mono text-caption text-accent-primary underline hover:text-accent-hover"
+              >
+                {stat.caption}
+                <span aria-hidden="true"> →</span>
+              </Link>
+            ) : (
+              <span className="font-mono text-caption text-text-muted">{stat.caption}</span>
+            )}
           </li>
         ))}
       </ul>

@@ -10,7 +10,7 @@ E-02 exige mostrar métricas **reales** (commits, tests, cobertura, Lighthouse y
 - **Un único pipeline en GitHub Actions es el que despliega:** `install → typecheck → lint → test (con cobertura) → build → Lighthouse sobre el build de producción local → escaneo de secretos → generar build-metrics.json → build de Vercel con ese archivo → deploy con la CLI de Vercel`.
 - **`build-metrics.json`** (no versionado: artefacto del pipeline) con el schema Zod `BuildMetrics`: `generatedAt`, `commitSha`, `commitCount`, `tests {passed, total}`, `coveragePct`, `lighthouse {performance, accessibility, bestPractices, seo}` y `secretsScan {status, findings}`. La línea de tiempo de fases se genera en build a partir de los archivos de `docs/` que existen y de `git log` (fecha y hash corto del commit que creó cada documento).
 - **Integración Git de Vercel con deploy automático desactivada** para producción (solo despliega el pipeline). Los previews de PR pueden mantenerse sin métricas (estado vacío de `user-flows` §F4).
-- **Sin métricas** (pipeline parcial o fallo de lectura): el build **no falla** y la sección muestra el estado vacío o "Last updated" (`user-flows` §F4).
+- **`ciRunUrl`** (opcional, añadido el 2026-12-21): URL del run que generó el archivo, aceptada solo si es un run de este repositorio; la página enlaza "View CI run" a ella. el build **no falla** y la sección muestra el estado vacío o "Last updated" (`user-flows` §F4).
 - **Secretos en GitHub Actions:** token de Vercel, más la clave de Anthropic solo para el job de evals manual o de la rama principal (ADR-004 §6).
 
 ## 3. Alternativas Evaluadas

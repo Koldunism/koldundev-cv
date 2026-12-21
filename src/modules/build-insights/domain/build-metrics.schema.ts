@@ -21,6 +21,15 @@ export const BuildMetricsSchema = z.strictObject({
     status: z.enum(["pass", "fail"]),
     findings: z.number().int().min(0),
   }),
+  /** The run that produced the file; only runs of this repository are accepted. */
+  ciRunUrl: z
+    .string()
+    .regex(/^https:\/\/github\.com\/Koldunism\/koldundev-cv\/actions\/runs\/\d+$/)
+    .optional(),
 });
 
 export type BuildMetrics = z.infer<typeof BuildMetricsSchema>;
+
+/** What the build knows about the last CI run: fresh, older than 30 days, or nothing usable. */
+export type BuildMetricsState =
+  { status: "ok" | "stale"; metrics: BuildMetrics } | { status: "absent" };

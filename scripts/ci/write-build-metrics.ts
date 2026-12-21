@@ -101,10 +101,18 @@ export type Inputs = {
   coverage: string;
   lighthouse: string[];
   secrets: string;
+  ciRunUrl?: string | undefined;
 };
+
+/** The URL of the current GitHub Actions run, or undefined outside Actions. */
+export function ciRunUrlFrom(env: Record<string, string | undefined>): string | undefined {
+  const { GITHUB_SERVER_URL: server, GITHUB_REPOSITORY: repo, GITHUB_RUN_ID: run } = env;
+  return server && repo && run ? `${server}/${repo}/actions/runs/${run}` : undefined;
+}
 
 export function buildMetricsFrom(inputs: Inputs): BuildMetrics {
   return BuildMetricsSchema.parse({
+    ...(inputs.ciRunUrl ? { ciRunUrl: inputs.ciRunUrl } : {}),
     generatedAt: inputs.now.toISOString(),
     commitSha: inputs.commitSha,
     commitCount: inputs.commitCount,
@@ -151,6 +159,7 @@ function main(): void {
     coverage: readReport(values.coverage, "coverage"),
     lighthouse,
     secrets: readReport(values.secrets, "secrets"),
+    ciRunUrl: ciRunUrlFrom(process.env),
   });
   writeFileSync(values.out ?? "build-metrics.json", `${JSON.stringify(metrics, null, 2)}\n`);
   console.log(

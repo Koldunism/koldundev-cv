@@ -1,7 +1,8 @@
 # Historias de Usuario — Épica E-02: How this was built
 
 - **PRD de referencia:** `docs/01-discovery/PRD.md` (E-02) · UX: `user-flows.md` §F4 · Arquitectura: ADR-007, `system-design.md` (módulo `build-insights`)
-- **Estado:** Ready for Engineering (decisiones A-0x confirmadas por el owner el 2026-12-19)
+- **Estado:** Implemented (decisiones A-0x confirmadas por el owner el 2026-12-19; cambios D-01..D-07 y diseño aprobados el 2026-12-21)
+- **Diseño aprobado:** Penpot, archivo "CV Web", página "E02 · How this was built" (escritorio 1440, tablet 768, móvil 375; estados éxito, vacío, métricas desactualizadas y la cifra del resumen). Aprobado por el owner el 2026-12-21.
 
 > **Regla común de autorización:** sección pública de solo lectura generada en build. Sin endpoints ni recursos por usuario (anti-IDOR no aplica). **Dato que nunca debe exponerse:** contenido de `source/`, secretos o rutas absolutas locales del owner.
 
@@ -84,3 +85,16 @@
 | ID | Pregunta | Decisión (propuesta aceptada) |
 | :--- | :--- | :--- |
 | **A-05** | ¿La línea de tiempo menciona que las skills son **tuyas** (tu suite `ai-swe-suite`) y enlaza a ese repo? Hoy es privado | Mencionar "built with my own Claude Code skill suite (18 skills, 7 phases)" **sin enlace** mientras `ai-swe-suite` siga siendo privado; añadir el enlace solo si decides publicarlo. **Actualizado 2026-12-21:** la suite es pública ([`Koldunism/ai-swe-suite`](https://github.com/Koldunism/ai-swe-suite), MIT), así que la línea de tiempo la enlaza |
+
+## Cambios aprobados por el owner (2026-12-21)
+Prevalecen sobre el texto de US-01 y US-02 donde lo contradicen.
+
+| ID | Cambio | Motivo |
+| :--- | :--- | :--- |
+| **D-01** | La sección es una **página propia**, `/how-this-was-built` ("Appendix A"), sin el panel Ask. Se llega desde la cifra de ImpactStats y desde el pie del documento. | Ask solo responde sobre el CV; mostrarlo junto al proceso de construcción contradiría lo que la página afirma. |
+| **D-02** | La cifra "Built in" cuenta **horas de trabajo reales**: por cada día con commits, del primer al último commit (Europe/Madrid), hasta el tag **`v1`**. Copy: "Built in {N}h over {D} working days, AI-first". Los días se numeran (Day 1, Day 2), nunca con nombres de día de la semana. Reemplaza el cálculo de A-02 (primer commit → tag `launch`). | El proyecto se hizo en días no consecutivos; contar el tiempo calendario o renombrar días sería falso. |
+| **D-03** | `docs/05-release/*.md` entra en la lista blanca: la fase 07 enlaza `publish-checklist.md`. | La fase Ops dejó su documento ahí. |
+| **D-04** | La fase 06 no enlaza un documento: apunta a las métricas de CI de la misma página (`#ci-metrics`), con la meta "Every pull request". | Su evidencia son las compuertas de cada PR. |
+| **D-05** | `build-metrics.json` añade `ciRunUrl` opcional (solo runs de este repo); sin él, "View CI run" apunta a la página de Actions. | El escenario 1 de US-02 pide enlazar el run. |
+| **D-06** | `build_artifact_opened.artifact` suma `ux`, `system_design`, `tasks`, `release` y `suite` (ADR-006 y PRD actualizados). | Cada enlace de la página tiene su valor. |
+| **D-07** | Fecha del documento: `git log --diff-filter=A --format=%h\|%ct` convertida a la fecha local (Europe/Madrid), con su "Day N" si cae en un día de trabajo hasta `v1`. | Misma zona horaria que la cifra, para que un documento no caiga en un día distinto del que cuentan las horas. |

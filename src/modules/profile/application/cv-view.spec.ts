@@ -23,7 +23,7 @@ describe("parseViewParam", () => {
 
 describe("toCvView", () => {
   const cv = loadCv();
-  const build = { figure: "34h", caption: "Built in 34h, AI-first" };
+  const build = { figure: "19h", caption: "Built in 19h over 2 working days, AI-first" };
 
   it("never contains the literal email: it crosses as parts for A-03", () => {
     const view = toCvView(cv, build);
@@ -50,14 +50,16 @@ describe("toCvView", () => {
     }
   });
 
-  it("resolves the build-hours stat from the build figure, in place", () => {
+  it("resolves the build-hours stat in place and links it to How this was built", () => {
     const view = toCvView(cv, build);
     expect(view.impactStats).toHaveLength(4);
     expect(view.impactStats.at(-1)).toEqual({
       id: "stat-build",
-      figure: "34h",
-      caption: "Built in 34h, AI-first",
+      figure: "19h",
+      caption: "Built in 19h over 2 working days, AI-first",
+      href: "/how-this-was-built",
     });
+    expect(view.impactStats.slice(0, -1).every((stat) => stat.href === undefined)).toBe(true);
   });
 
   it("drops the build-hours stat when there is no build figure: 3 stats, no invented number", () => {

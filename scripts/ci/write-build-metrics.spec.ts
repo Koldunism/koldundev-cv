@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildMetricsFrom,
+  ciRunUrlFrom,
   lighthouseScores,
   MissingReportError,
   parseCoverage,
@@ -116,5 +117,35 @@ describe("buildMetricsFrom", () => {
 
   it("fails on an invalid commit sha rather than writing it", () => {
     expect(() => buildMetricsFrom({ ...inputs, commitSha: "nope" })).toThrow();
+  });
+
+  it("records the CI run of this repository, so the page can link to it", () => {
+    const ciRunUrl = "https://github.com/Koldunism/koldundev-cv/actions/runs/4242";
+    expect(buildMetricsFrom({ ...inputs, ciRunUrl }).ciRunUrl).toBe(ciRunUrl);
+  });
+
+  it("refuses a CI run URL of another host or repository", () => {
+    expect(() =>
+      buildMetricsFrom({ ...inputs, ciRunUrl: "https://evil.example/actions/runs/1" }),
+    ).toThrow();
+    expect(() =>
+      buildMetricsFrom({ ...inputs, ciRunUrl: "https://github.com/someone/else/actions/runs/1" }),
+    ).toThrow();
+  });
+});
+
+describe("ciRunUrlFrom", () => {
+  it("builds the run URL from the GitHub Actions variables", () => {
+    expect(
+      ciRunUrlFrom({
+        GITHUB_SERVER_URL: "https://github.com",
+        GITHUB_REPOSITORY: "Koldunism/koldundev-cv",
+        GITHUB_RUN_ID: "4242",
+      }),
+    ).toBe("https://github.com/Koldunism/koldundev-cv/actions/runs/4242");
+  });
+
+  it("is undefined outside GitHub Actions", () => {
+    expect(ciRunUrlFrom({})).toBeUndefined();
   });
 });

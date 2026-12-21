@@ -1,4 +1,5 @@
-import type { CvView } from "@/modules/profile/application/cv-view";
+import Link from "next/link";
+import { type CvView, HOW_THIS_WAS_BUILT_PATH } from "@/modules/profile/application/cv-view";
 import { FooterEmail } from "../../_shared/footer-email";
 import { PrivacyLine } from "../../_shared/privacy-line";
 
@@ -20,6 +21,9 @@ export function DocFooter({ view, rev }: { view: CvView; rev: string }) {
         >
           LinkedIn profile
         </a>
+        <Link href={HOW_THIS_WAS_BUILT_PATH} className="underline hover:text-text-primary">
+          How this was built
+        </Link>
       </div>
       <div className="pb-8">
         <PrivacyLine />
