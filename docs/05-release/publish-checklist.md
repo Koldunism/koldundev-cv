@@ -17,8 +17,8 @@ If the history scan ever reports a secret: **do not publish**. First rotate the 
 ## 2. Decisions that are the owner's (not automated)
 
 1. **Content review.** A-08: everything in `docs/` is published as is (it is the evidence of the process), except the phone (never), the email (web only) and `source/` (never). The gates above enforce the "never" part; the rest is a read-through by the owner.
-2. **License.** There is no `LICENSE` file. Without one the code is public but *all rights reserved*. Choose one (for example MIT for the code, with the CV content excluded) or consciously leave it.
-3. **`.claude/skills/` and `.claude/rules/`** are ignored (copy of the private suite, pending A-05/A-08). CI skips AgentShield's file-dependent checks accordingly. Decide whether the public repo should carry them.
+2. **License.** Decided on 2026-12-21: MIT for the code (`LICENSE`), with the CV content in `src/modules/profile/content/` excluded (all rights reserved).
+3. **`.claude/skills/` and `.claude/rules/`.** Decided on 2026-12-21: they stay out of this repo. They are a local install of the public suite [`Koldunism/ai-swe-suite`](https://github.com/Koldunism/ai-swe-suite) (MIT), which `CLAUDE.md` and the README link. CI skips AgentShield's file-dependent checks accordingly.
 4. **Neon region.** Decided on 2026-12-21: AWS us-east-1 (N. Virginia), the region the project was created in. The privacy notice states it (`PROCESSORS` in `src/modules/privacy/domain/privacy-policy.ts`) and ADR-002 records it. **Still open (owner):** Neon and Anthropic process the questions in the US, and the notice does not yet say on what basis that transfer from the EU rests (for example the providers' Data Privacy Framework certification or standard contractual clauses). Confirm each provider's basis before adding that sentence; it is a legal statement, not a technical one.
 5. **Branch protection** cannot be enabled while the repository is private on this plan (GitHub returns 403). After publishing, require the three CI checks on `main` and disable force pushes.
 
