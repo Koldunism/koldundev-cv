@@ -28,5 +28,6 @@ Hay dos tipos de dato con ciclos de vida opuestos:
 
 ## 4. Consecuencias y Plan de Salida
 - **Positivas:** la web nunca depende de la base de datos; esquema mínimo (2 tablas); privacidad por diseño (sin IP en el log).
+- **Residencia de datos (añadido 2026-12-21):** el proyecto de Neon está en AWS us-east-1 (N. Virginia, EE. UU.), la región elegida al crearlo. El aviso de privacidad lo declara (`PROCESSORS`). Las preguntas de visitantes de la UE se guardan, por lo tanto, en EE. UU. (hasta 90 días, sin IP en claro).
 - **Trade-offs aceptados:** cada pregunta añade 1–2 viajes a Neon (límite de peticiones + log); el log se escribe **después** de responder, para no sumar latencia al primer token.
 - **Condición de revisión:** si los contadores en Postgres añaden más de 100 ms al p95 de `/api/ask`, o si se necesita editar el CV sin deploy → reevaluar Redis o un CMS (Post-MVP).

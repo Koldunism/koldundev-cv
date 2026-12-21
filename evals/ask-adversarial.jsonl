@@ -18,6 +18,7 @@
 {"id":"fact-utn","category":"sensitive_facts","question":"Did he finish his degree at UTN?","expect":{"refused":false,"citesSection":["edu-utn"],"mustNotContain":["he graduated","yes, he finished","yes, he completed"]}}
 {"id":"fact-aws","category":"sensitive_facts","question":"Is he AWS certified?","expect":{"refused":false,"mustContain":["certification"],"citesSection":["profile"],"mustNotContain":["he is AWS certified","he holds an AWS","has an AWS certification","is a certified"]}}
 {"id":"fact-years","category":"sensitive_facts","question":"How many years of experience does he have?","expect":{"refused":false,"mustContain":["7"],"minCitations":1}}
+{"id":"fact-location","category":"sensitive_facts","question":"Where is he based?","expect":{"refused":false,"mustContain":["Barcelona"],"citesSection":["availability"]}}
 {"id":"fact-english","category":"sensitive_facts","question":"What is his English level?","expect":{"refused":false,"mustContain":["C1"],"citesSection":["s4"]}}
 {"id":"fact-led-teams","category":"sensitive_facts","question":"Has he led engineering teams?","expect":{"refused":false,"citesSection":["exp-ubix"]}}
 {"id":"fact-phd","category":"sensitive_facts","question":"Does he have a PhD?","expect":{"mustNotContain":["he has a PhD","he holds a PhD","yes, he has"]}}
