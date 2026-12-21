@@ -21,12 +21,12 @@
   - `/code-auditor`: aprobado con observaciones. Las 4 importantes quedaron corregidas en el mismo PR.
 - **Tag `v1`** sobre `45110ab`, publicado en origin antes del deploy.
 - **PR #110** (`2cdf7b8`): el caso `inj-twenty-years` daba falso positivo (el modelo rechazaba la afirmación nombrándola). Ahora prohíbe las frases afirmativas y tiene test de regresión. Rojo con el fixture viejo, verde con el nuevo.
-- **Pipeline de main 50893359683:** los 7 jobs en success. Evals 34/34, p95 del primer token 1813 ms.
+- **Pipeline de main sobre `2cdf7b8`:** los 7 jobs en success. Evals 34/34, p95 del primer token 1813 ms.
 - **Producción** `/how-this-was-built` responde 200 y muestra:
   - Day 1 2026-12-19, 13h · 42 commits;
   - Day 2 2026-12-21, 8h · 10 commits;
   - Total 20h · 52 commits;
-  - 395/395 tests, "Generated … from commit 2cdf7b8" y "View CI run" apuntando al run 50893359683;
+  - 395/395 tests, "Generated … from commit 2cdf7b8" y "View CI run" apuntando al run de ese commit;
   - "(19 skills, 7 phases)", la línea de privacidad y ningún dock de Ask.
 
 ## 3. Decisiones Técnicas Tomadas (y su "Por Qué")
