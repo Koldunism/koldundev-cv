@@ -149,7 +149,7 @@
 1. **Happy Path:**
    - **Given** una respuesta completada (evento `done` emitido)
    - **When** se cierra el stream
-   - **Then** se inserta una fila en `ask_questions` con `question`, `refused`, `citations_count`, `latency_ms`, `model = "claude-opus-5-5"` y `created_at`, **sin IP ni identificador del visitante**
+   - **Then** se inserta una fila en `ask_questions` con `question`, `refused`, `citations_count`, `latency_ms`, `model` (el que respondió: `claude-opus-5-5`, o el modelo de fallback si el servidor cambió de modelo; #97) y `created_at`, **sin IP ni identificador del visitante**
 2. **Retención:**
    - **Given** filas con `created_at` de hace más de 90 días
    - **When** se inserta una nueva fila

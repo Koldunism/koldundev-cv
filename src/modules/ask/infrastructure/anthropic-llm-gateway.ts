@@ -78,7 +78,16 @@ export class AnthropicLlmGateway implements LlmGateway {
         { signal, maxRetries: 1 },
       );
       for await (const event of stream) {
-        if (event.type === "content_block_delta") {
+        if (event.type === "message_start") {
+          // A fallback before any output already names the fallback model here.
+          yield { kind: "model", model: event.message.model };
+        } else if (
+          event.type === "content_block_start" &&
+          event.content_block.type === "fallback"
+        ) {
+          // A fallback partway through: the next model continues on the same stream.
+          yield { kind: "model", model: event.content_block.to.model };
+        } else if (event.type === "content_block_delta") {
           if (event.delta.type === "text_delta") {
             yield { kind: "text", text: event.delta.text };
           } else if (event.delta.type === "citations_delta") {

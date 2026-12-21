@@ -35,6 +35,18 @@ const citationDelta = (title: string) =>
 const stopDelta = (stop_reason: "end_turn" | "refusal") =>
   ({ type: "message_delta", delta: { stop_reason }, usage: {} }) as unknown as Event;
 
+/** Only the field the gateway reads; a real `message_start` carries the whole message. */
+const messageStart = (model: string) =>
+  ({ type: "message_start", message: { model } }) as unknown as Event;
+
+/** A server-side fallback took over (no deltas: start and stop only). */
+const fallbackBlock = (from: string, to: string) =>
+  ({
+    type: "content_block_start",
+    index: 1,
+    content_block: { type: "fallback", from: { model: from }, to: { model: to } },
+  }) as unknown as Event;
+
 class FakeMessages implements MessagesStreamer {
   params: unknown[] = [];
   options: { signal: AbortSignal; maxRetries: number }[] = [];
@@ -125,6 +137,28 @@ describe("AnthropicLlmGateway.streamAnswer", () => {
       { kind: "end" },
     ]);
     expect(client.options[0]?.maxRetries).toBe(1);
+  });
+
+  it("reports the model that opened the stream and each fallback model that took over", async () => {
+    const client = new FakeMessages(
+      from([
+        messageStart("claude-opus-5-5"),
+        textDelta("Partial "),
+        fallbackBlock("claude-opus-5-5", "claude-opus-4-8"),
+        textDelta("answer."),
+        stopDelta("end_turn"),
+      ]),
+    );
+    const chunks = await collect(
+      gatewayWith(client).streamAnswer({ question: "q", history: [], signal: signal() }),
+    );
+    expect(chunks).toEqual([
+      { kind: "model", model: "claude-opus-5-5" },
+      { kind: "text", text: "Partial " },
+      { kind: "model", model: "claude-opus-4-8" },
+      { kind: "text", text: "answer." },
+      { kind: "end" },
+    ]);
   });
 
   it("reports a provider refusal", async () => {

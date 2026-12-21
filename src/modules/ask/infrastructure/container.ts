@@ -71,7 +71,7 @@ export function getAskQuestion(env: Record<string, string | undefined> = process
       dailyCap: dailyCap(env),
       defer: (task) => after(task),
     }),
-    log: new DrizzleQuestionLog({ db: getDb(), model: ASK_MODEL }),
+    log: new DrizzleQuestionLog({ db: getDb(), requestedModel: ASK_MODEL }),
     clock,
     index,
   });

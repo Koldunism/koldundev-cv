@@ -6,6 +6,8 @@ export type LlmChunk =
   | { kind: "citation"; documentTitle: string | null }
   /** The provider's safety classifiers declined (stop_reason "refusal"). */
   | { kind: "refusal" }
+  /** The model now answering: the one that opened the stream, then each server-side fallback. */
+  | { kind: "model"; model: string }
   | { kind: "end" };
 
 export interface LlmGateway {
@@ -31,6 +33,8 @@ export type QuestionLogEntry = {
   latencyMs: number;
   /** `false` when the visitor aborted or the provider failed: no `done` was sent. */
   completed: boolean;
+  /** The model that answered (it differs from the requested one after a fallback); `null` if unknown. */
+  model: string | null;
 };
 
 export interface QuestionLog {

@@ -18,10 +18,11 @@ const entry: QuestionLogEntry = {
   refused: false,
   latencyMs: 1234.6,
   completed: true,
+  model: null,
 };
 
 function log() {
-  return new DrizzleQuestionLog({ db, model: "claude-opus-5-5", now: () => NOW });
+  return new DrizzleQuestionLog({ db, requestedModel: "claude-opus-5-5", now: () => NOW });
 }
 
 beforeAll(async () => {
@@ -54,6 +55,12 @@ describe("DrizzleQuestionLog", () => {
     expect(Object.keys(rows[0] ?? {}).sort()).toEqual(
       ["citationsCount", "createdAt", "id", "latencyMs", "model", "question", "refused"].sort(),
     );
+  });
+
+  it("stores the model that actually answered after a server-side fallback", async () => {
+    await log().record({ ...entry, model: "claude-opus-4-8" });
+    const rows = await db.select({ model: askQuestions.model }).from(askQuestions);
+    expect(rows).toEqual([{ model: "claude-opus-4-8" }]);
   });
 
   it("does not store an aborted or failed answer", async () => {
