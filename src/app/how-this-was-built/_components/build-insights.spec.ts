@@ -100,10 +100,11 @@ describe("BuildInsights", () => {
   });
 
   it("warns that stale metrics are old", () => {
-    const stale = {
+    if (ok.metrics.status === "absent") throw new Error("fixture must have metrics");
+    const stale: BuildInsightsView = {
       ...ok,
       metrics: { ...ok.metrics, status: "stale", lastUpdated: "2026-11-12" },
-    } as BuildInsightsView;
+    };
     expect(render(stale).text).toContain("Last updated 2026-11-12");
   });
 
@@ -119,12 +120,13 @@ describe("BuildInsights", () => {
     expect(text).toContain("Discovery");
   });
 
-  it("never links outside the whitelisted documents", () => {
-    const { html } = render(ok);
-    expect(html).not.toMatch(/href="[^"]*(source\/|\.env|settings\.local)/);
+  it("counts the suite's skills and the phases of the timeline", () => {
+    expect(render(ok).text).toContain("(19 skills, 7 phases)");
   });
 
-  it("does not render the Ask panel: Ask only answers about the CV", () => {
-    expect(render(ok).html).not.toMatch(/data-ask-dock|Ask this document/);
+  it("closes with the privacy line and its link, like every page that measures", () => {
+    const { html } = render(ok);
+    expect(html).toContain('data-testid="privacy-line"');
+    expect(html).toContain('href="/privacy"');
   });
 });

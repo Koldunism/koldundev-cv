@@ -134,6 +134,8 @@ flowchart TD
 ```mermaid
 flowchart LR
     S[ImpactStats / footer link] --> A[/how-this-was-built/]
+    A --> W[Working days<br/>Day N · hours · commits]
+    A --> B[Timeline 01→07<br/>phase · skills · documents]
     B --> C[Open artifact on GitHub<br/>new tab]
     A --> D[CI metrics table<br/>generated at build]
     D --> E[Open CI run / repo]

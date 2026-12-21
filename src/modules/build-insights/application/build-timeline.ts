@@ -1,5 +1,5 @@
 import { type BuildArtifact, isLinkable, PHASES, type PhaseDoc } from "../domain/build-phases";
-import type { WorkingDays } from "../domain/working-days";
+import { localDateOf, type WorkingDays } from "../domain/working-days";
 
 export const REPO_URL = "https://github.com/Koldunism/koldundev-cv";
 export const BUILD_TIME_ZONE = "Europe/Madrid";
@@ -49,16 +49,12 @@ function toLink(doc: PhaseDoc, ports: TimelinePorts): TimelineDoc | null {
  */
 export function buildTimeline(
   ports: TimelinePorts,
-  history: WorkingDays,
+  /** `null` without the full git history: phases keep their links but get no date or sha. */
+  history: WorkingDays | null,
   timeZone: string = BUILD_TIME_ZONE,
 ): TimelineRow[] {
-  const localDate = new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  });
-  const dayOf = new Map(history.days.map((day) => [day.date, day.n]));
+  const localDate = localDateOf(timeZone);
+  const dayOf = new Map(history?.days.map((day) => [day.date, day.n]));
 
   return PHASES.map((phase) => {
     const present = phase.docs.flatMap((doc) => {
@@ -70,11 +66,15 @@ export function buildTimeline(
       return { ...base, docs: [], notRun: false, meta: null, evidence: phase.evidence };
     }
 
-    const added = present
-      .map(({ doc }) => ports.firstAdded(doc.path))
-      .filter((entry) => entry !== null)
-      .sort((a, b) => a.time - b.time)[0];
-    const date = added ? localDate.format(new Date(added.time * 1000)) : null;
+    // A shallow clone attributes every file to its one commit: never date from it.
+    const added =
+      history === null
+        ? undefined
+        : present
+            .map(({ doc }) => ports.firstAdded(doc.path))
+            .filter((entry) => entry !== null)
+            .sort((a, b) => a.time - b.time)[0];
+    const date = added ? localDate(added.time) : null;
 
     return {
       ...base,

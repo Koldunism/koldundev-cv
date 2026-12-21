@@ -1,10 +1,14 @@
 import Link from "next/link";
 import type { BuildInsightsView } from "@/modules/build-insights/application/build-insights-view";
 import { REPO_URL, type TimelineRow } from "@/modules/build-insights/application/build-timeline";
+import { PHASES } from "@/modules/build-insights/domain/build-phases";
 import { outlineButtonInteractive } from "../../_shared/button-styles";
+import { PrivacyLine } from "../../_shared/privacy-line";
 import { ArtifactLink } from "./artifact-link";
 
 const SUITE_URL = "https://github.com/Koldunism/ai-swe-suite";
+/** Skills in the public suite: its README, "skills/: 19 skills de Claude Code en 7 fases". */
+const SUITE_SKILLS = 19;
 const docLink =
   "inline-block py-1 font-mono text-ui text-accent-primary underline break-words hover:text-accent-hover";
 const metaText = "font-mono text-meta text-text-muted";
@@ -40,7 +44,7 @@ function Phase({ row }: { row: TimelineRow }) {
                 href="#ci-metrics"
                 className="inline-block py-1 font-mono text-ui text-accent-primary hover:underline"
               >
-                CI metrics of this deploy ↓
+                CI metrics of this deploy<span aria-hidden="true">{"\u00a0"}↓</span>
               </a>
             </li>
           ) : row.notRun ? (
@@ -154,8 +158,8 @@ export function BuildInsights({
         >
           ai-swe-suite
         </ArtifactLink>{" "}
-        (18 skills, 7 phases). Each phase left a document in this repository: open any of them on
-        GitHub.
+        ({SUITE_SKILLS} skills, {PHASES.length} phases). Each phase left a document in this
+        repository: open any of them on GitHub.
       </p>
 
       {view.total ? (
@@ -210,6 +214,8 @@ export function BuildInsights({
           ← Back to the document
         </Link>
       </div>
+
+      <PrivacyLine />
     </main>
   );
 }

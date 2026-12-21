@@ -26,10 +26,9 @@ export function loadBuildHistory(): WorkingDays | null {
 /** Composition root of "How this was built", run once at build time. */
 export function loadBuildInsights() {
   const history = loadBuildHistory();
-  const empty: WorkingDays = { days: [], totalHours: 0, totalCommits: 0 };
   return toBuildInsightsView({
     history,
-    timeline: buildTimeline(repoPorts, history ?? empty),
+    timeline: buildTimeline(repoPorts, history),
     metrics: readBuildMetrics(),
   });
 }

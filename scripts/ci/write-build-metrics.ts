@@ -104,10 +104,14 @@ export type Inputs = {
   ciRunUrl?: string | undefined;
 };
 
-/** The URL of the current GitHub Actions run, or undefined outside Actions. */
+/**
+ * The URL of the current run of this repository on github.com; undefined elsewhere (outside
+ * Actions, a fork, GHES), so the page falls back to the Actions page instead of failing the job.
+ */
 export function ciRunUrlFrom(env: Record<string, string | undefined>): string | undefined {
   const { GITHUB_SERVER_URL: server, GITHUB_REPOSITORY: repo, GITHUB_RUN_ID: run } = env;
-  return server && repo && run ? `${server}/${repo}/actions/runs/${run}` : undefined;
+  const ours = server === "https://github.com" && repo === "Koldunism/koldundev-cv";
+  return ours && run ? `${server}/${repo}/actions/runs/${run}` : undefined;
 }
 
 export function buildMetricsFrom(inputs: Inputs): BuildMetrics {

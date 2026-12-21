@@ -92,6 +92,16 @@ describe("buildTimeline", () => {
     expect(row(rows, "02").docs).toHaveLength(1);
   });
 
+  it("never dates a phase from a shallow clone, whose only commit would look like the author", () => {
+    // In a --depth 1 clone, git attributes every file to the single fetched commit.
+    const rows = buildTimeline(
+      ports({ firstAdded: () => ({ sha7: "104def6", time: DAY2 }) }),
+      null,
+    );
+    for (const phase of rows) expect(phase.meta).toBeNull();
+    expect(row(rows, "02").docs).toHaveLength(1);
+  });
+
   it("dates a phase with the oldest of its documents", () => {
     const rows = buildTimeline(
       ports({

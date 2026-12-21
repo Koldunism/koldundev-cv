@@ -1,6 +1,7 @@
 # Plan de Tareas Atómicas — E-02: How this was built (US-01 y US-02)
 
 - **Historia fuente:** `docs/04-specs/stories/e02-how-this-was-built.md` · Issues #8 (US-01) y #9 (US-02)
+- **Estado:** T01–T08 implementadas el 2026-12-21 en `feat/e02-how-this-was-built` (auditoría `/code-auditor`: aprobado con observaciones, todas corregidas).
 - **Arquitectura fuente:** ADR-007 (pipeline de métricas), ADR-006 (eventos), `system-design.md` (módulo `build-insights`)
 - **Diseño:** Penpot, archivo "CV Web", página "E02 · How this was built". **Aprobado por el owner el 2026-12-21.** Tableros: Desktop 00 success / 01 empty / 02 stale / 03 summary stat, Tablet 00, Mobile 00 / 01 / 02.
 

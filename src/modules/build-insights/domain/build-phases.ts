@@ -1,17 +1,7 @@
-/** Artifact names of `build_artifact_opened` (ADR-006). */
-export type BuildArtifact =
-  | "idea_brief"
-  | "market_research"
-  | "prd"
-  | "ux"
-  | "system_design"
-  | "adr"
-  | "stories"
-  | "tasks"
-  | "release"
-  | "ci_run"
-  | "repo"
-  | "suite";
+import type { EventMap } from "@/shared/analytics/events";
+
+/** Artifact names of `build_artifact_opened`; the event map (ADR-006) is the one source. */
+export type BuildArtifact = EventMap["build_artifact_opened"]["artifact"];
 
 export type PhaseDoc = {
   label: string;

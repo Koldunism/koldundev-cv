@@ -145,6 +145,24 @@ describe("ciRunUrlFrom", () => {
     ).toBe("https://github.com/Koldunism/koldundev-cv/actions/runs/4242");
   });
 
+  it("is undefined on a fork or another host, so the metrics job still writes the file", () => {
+    const run = { GITHUB_RUN_ID: "4242" };
+    expect(
+      ciRunUrlFrom({
+        ...run,
+        GITHUB_SERVER_URL: "https://github.com",
+        GITHUB_REPOSITORY: "someone/fork",
+      }),
+    ).toBeUndefined();
+    expect(
+      ciRunUrlFrom({
+        ...run,
+        GITHUB_SERVER_URL: "https://ghes.example",
+        GITHUB_REPOSITORY: "Koldunism/koldundev-cv",
+      }),
+    ).toBeUndefined();
+  });
+
   it("is undefined outside GitHub Actions", () => {
     expect(ciRunUrlFrom({})).toBeUndefined();
   });
