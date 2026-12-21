@@ -1,5 +1,5 @@
 import { formatBuildStat } from "@/modules/build-insights/domain/build-hours";
-import { getBuildHours } from "@/modules/build-insights/infrastructure/git-build-hours";
+import { loadBuildHistory } from "@/modules/build-insights/infrastructure/load-build-insights";
 import { toCvView } from "@/modules/profile/application/cv-view";
 import { loadCv } from "@/modules/profile/infrastructure/load-cv";
 import { AskDock } from "./_components/ask/ask-dock";
@@ -17,7 +17,7 @@ export const dynamic = "error";
 
 // Module-level work runs once at build time. Invalid CV content fails `pnpm build` (US-01).
 // Only the CvView DTO is passed on to components, never the raw CvContent.
-const view = toCvView(loadCv(), formatBuildStat(getBuildHours()));
+const view = toCvView(loadCv(), formatBuildStat(loadBuildHistory()));
 const rev = new Date().toISOString().slice(0, 7).replace("-", ".");
 
 export default function HomePage() {

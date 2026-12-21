@@ -1,18 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, type PostHogRequest, test } from "./fixtures";
-
-/** Every event of a captured payload: `/e/` carries one object, `/batch/` an array. */
-function eventsOf(
-  requests: PostHogRequest[],
-): { event: string; properties: Record<string, unknown> }[] {
-  return requests
-    .filter((request) => request.method === "POST" && request.body)
-    .flatMap((request) => {
-      const parsed: unknown = JSON.parse(request.body);
-      const list = Array.isArray(parsed) ? parsed : [parsed];
-      return list.flatMap((item) => (Array.isArray(item?.batch) ? item.batch : [item]));
-    });
-}
+import { eventsOf, expect, type PostHogRequest, test } from "./fixtures";
 
 // posthog-js batches events and flushes every few seconds.
 const FLUSH = { timeout: 15_000 };

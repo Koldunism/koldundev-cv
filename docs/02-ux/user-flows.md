@@ -128,12 +128,14 @@ flowchart TD
 ---
 
 ## F4 — How this was built (E-02)
-- **Punto de entrada:** cifra `48h` de ImpactStats, enlace en el pie de página o sección propia (`§5`).
+- **Punto de entrada:** la cifra "Built in {N}h over {D} working days, AI-first →" de ImpactStats y el enlace "How this was built" del pie del documento. Página propia `/how-this-was-built` ("Appendix A"), **sin el panel Ask**: Ask solo responde sobre el CV (owner, 2026-12-21; diseño en Penpot "E02 · How this was built", aprobado el 2026-12-21).
 - **Objetivo del usuario:** verificar que "AI-first" es un proceso real y auditable, no un eslogan.
 
 ```mermaid
 flowchart LR
-    A[§ How this was built] --> B[Timeline 01→07<br/>phase · skill · artifact]
+    S[ImpactStats / footer link] --> A[/how-this-was-built/]
+    A --> W[Working days<br/>Day N · hours · commits]
+    A --> B[Timeline 01→07<br/>phase · skills · documents]
     B --> C[Open artifact on GitHub<br/>new tab]
     A --> D[CI metrics table<br/>generated at build]
     D --> E[Open CI run / repo]
@@ -144,8 +146,8 @@ flowchart LR
 | :--- | :--- |
 | **Vacío** | Fases todavía no ejecutadas: la fila aparece en `text-muted` con "Not run yet" y sin enlace (nunca un enlace roto). Métricas antes del primer CI: "Metrics appear after the first CI run." Nunca se muestran cifras inventadas ni marcadores de posición. |
 | **Cargando** | No aplica: datos generados en build (estáticos). |
-| **Error recuperable** | Si el build no pudo leer las métricas del CI, la tabla muestra el último valor conocido más "⚠ Last updated {date}" (`status-warning`). Si no existe ningún valor, se aplica el estado vacío. El build **no falla** por métricas ausentes (no bloquea el deploy del CV). |
-| **Datos reales** | 7 fases con nombre de skill (`/idea-forge` …), documento (`idea-brief.md` →) y hash corto del commit. Tabla de métricas: commits, tests (passed / total), cobertura %, Lighthouse (4 categorías), `sec-shield` (✓ / hallazgos) y "Generated {ISO date} from commit {sha}". Las rutas largas de los documentos se ajustan en varias líneas sin desbordar en móvil. |
+| **Error recuperable** | `build-metrics.json` inválido: el build **no falla**, la sección muestra el estado vacío y el log de build dice `build-metrics.json invalid: <campo>`. Métricas con más de 30 días: la tabla se muestra con "⚠ Last updated {date}" (`status-warning`). Sin historial de git (clon superficial fuera del deploy): no hay días de trabajo ni fecha/hash por fase, pero sí los enlaces; el deploy de producción exige historial completo y el tag `v1`. |
+| **Datos reales** | Días de trabajo ("Day 1 · 2026-12-19 · 13h · 42 commits" … "Total · 2 working days · 19h · 51 commits"), medidos de git hasta el tag `v1`. 7 fases con sus skills, hasta 3 documentos (`idea-brief.md ↗`, carpetas con su recuento: "adrs/ · 7 ADRs") y "Day N · fecha · sha7"; la fase 06 apunta a las métricas de la página ("CI metrics of this deploy ↓"). Tabla de métricas: commits, tests (passed / total), cobertura %, Lighthouse (4 categorías), `sec-shield` (✓ / hallazgos) y "Generated {ISO date} from commit {sha}". Las rutas largas de los documentos se ajustan en varias líneas sin desbordar en móvil. |
 
 ---
 

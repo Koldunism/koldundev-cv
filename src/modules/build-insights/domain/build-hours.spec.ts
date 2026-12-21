@@ -1,53 +1,41 @@
 import { describe, expect, it } from "vitest";
-import { formatBuildStat, hoursBetween } from "./build-hours";
+import { formatBuildStat } from "./build-hours";
+import type { WorkingDays } from "./working-days";
 
-describe("formatBuildStat", () => {
-  it.each([
-    [48, { figure: "48h", caption: "Built in 48h, AI-first" }],
-    [72, { figure: "72h", caption: "Built in 72h, AI-first" }],
-    [0, { figure: "0h", caption: "Built in 0h, AI-first" }],
-  ])("%i h is shown as hours", (hours, expected) => {
-    expect(formatBuildStat(hours)).toEqual(expected);
-  });
-
-  it.each([
-    [73, { figure: "3d", caption: "Built in 3 days, AI-first" }],
-    [120, { figure: "5d", caption: "Built in 5 days, AI-first" }],
-    [200, { figure: "8d", caption: "Built in 8 days, AI-first" }],
-  ])("%i h is shown as real days, never as a weekend", (hours, expected) => {
-    const stat = formatBuildStat(hours);
-    expect(stat).toEqual(expected);
-    expect(stat?.caption).not.toMatch(/weekend/i);
-  });
-
-  it("returns null without hours, so ImpactStats shows only the static figures", () => {
-    expect(formatBuildStat(null)).toBeNull();
-  });
-
-  it("keeps the figure within the 4 characters the CV schema allows", () => {
-    for (const hours of [0, 9, 72, 73, 500, 9_000, 23_976, 23_999, 50_000]) {
-      const stat = formatBuildStat(hours);
-      if (stat) expect(stat.figure.length).toBeLessThanOrEqual(4);
-    }
-  });
-
-  it("omits the stat beyond 999 days instead of overflowing the figure", () => {
-    expect(formatBuildStat(23_976)).toEqual({
-      figure: "999d",
-      caption: "Built in 999 days, AI-first",
-    });
-    expect(formatBuildStat(24_012)).toBeNull();
-  });
+const days = (count: number, totalHours: number): WorkingDays => ({
+  days: Array.from({ length: count }, (_, i) => ({
+    n: i + 1,
+    date: `2026-12-${String(19 + i).padStart(2, "0")}`,
+    hours: 0,
+    commits: 1,
+  })),
+  totalHours,
+  totalCommits: count,
 });
 
-describe("hoursBetween", () => {
-  it("rounds the distance between two unix timestamps to whole hours", () => {
-    expect(hoursBetween(0, 48 * 3600)).toBe(48);
-    expect(hoursBetween(0, 47.6 * 3600)).toBe(48);
-    expect(hoursBetween(0, 47.4 * 3600)).toBe(47);
+describe("formatBuildStat", () => {
+  it("shows the working hours and the number of working days", () => {
+    expect(formatBuildStat(days(2, 19))).toEqual({
+      figure: "19h",
+      caption: "Built in 19h over 2 working days, AI-first",
+    });
   });
 
-  it("never goes negative", () => {
-    expect(hoursBetween(1000, 0)).toBe(0);
+  it("uses the singular for one working day", () => {
+    expect(formatBuildStat(days(1, 11))?.caption).toBe("Built in 11h over 1 working day, AI-first");
+  });
+
+  it("never claims a weekend: it counts working days, not calendar days", () => {
+    expect(formatBuildStat(days(2, 19))?.caption).not.toMatch(/weekend|saturday|sunday/i);
+  });
+
+  it("returns null without history, so ImpactStats shows only the static figures", () => {
+    expect(formatBuildStat(null)).toBeNull();
+    expect(formatBuildStat(days(0, 0))).toBeNull();
+  });
+
+  it("keeps the figure within the 4 characters the CV schema allows, or omits it", () => {
+    expect(formatBuildStat(days(40, 999))?.figure).toBe("999h");
+    expect(formatBuildStat(days(41, 1000))).toBeNull();
   });
 });

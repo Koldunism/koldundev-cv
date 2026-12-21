@@ -1,24 +1,20 @@
-const SECONDS_PER_HOUR = 3600;
-const MAX_HOURS_SHOWN_AS_HOURS = 72;
-/** The CV schema allows a 4-character figure at most: "999d". */
-const MAX_DAYS_SHOWN = 999;
+import type { WorkingDays } from "./working-days";
 
-/** Whole hours between two unix timestamps (seconds), never negative. */
-export function hoursBetween(startSeconds: number, endSeconds: number): number {
-  return Math.max(0, Math.round((endSeconds - startSeconds) / SECONDS_PER_HOUR));
-}
+/** The CV schema allows a 4-character figure at most: "999h". */
+const MAX_HOURS_SHOWN = 999;
 
 /**
- * The "built in" ImpactStat (A-02). Always a real figure: up to 72 h in hours, beyond that in
- * whole days (up to 999). `null` hours, or more days than fit, means the stat is omitted
- * instead of invented.
+ * The "built in" ImpactStat (A-02, redefined by the owner on 2026-12-21): the working hours of
+ * the days with commits, up to the `v1` tag. Always a real figure; without history, or beyond
+ * what fits, the stat is omitted instead of invented.
  */
-export function formatBuildStat(hours: number | null): { figure: string; caption: string } | null {
-  if (hours === null) return null;
-  if (hours <= MAX_HOURS_SHOWN_AS_HOURS) {
-    return { figure: `${hours}h`, caption: `Built in ${hours}h, AI-first` };
-  }
-  const days = Math.round(hours / 24);
-  if (days > MAX_DAYS_SHOWN) return null;
-  return { figure: `${days}d`, caption: `Built in ${days} days, AI-first` };
+export function formatBuildStat(
+  history: WorkingDays | null,
+): { figure: string; caption: string } | null {
+  if (history === null || history.days.length === 0) return null;
+  const { totalHours: hours } = history;
+  if (hours > MAX_HOURS_SHOWN) return null;
+  const count = history.days.length;
+  const days = `${count} working ${count === 1 ? "day" : "days"}`;
+  return { figure: `${hours}h`, caption: `Built in ${hours}h over ${days}, AI-first` };
 }

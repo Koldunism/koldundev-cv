@@ -35,4 +35,17 @@ export const test = base.extend<{ posthogRequests: PostHogRequest[] }>({
   },
 });
 
+/** Every event of a captured payload: `/e/` carries one object, `/batch/` an array. */
+export function eventsOf(
+  requests: PostHogRequest[],
+): { event: string; properties: Record<string, unknown> }[] {
+  return requests
+    .filter((request) => request.method === "POST" && request.body)
+    .flatMap((request) => {
+      const parsed: unknown = JSON.parse(request.body);
+      const list = Array.isArray(parsed) ? parsed : [parsed];
+      return list.flatMap((item) => (Array.isArray(item?.batch) ? item.batch : [item]));
+    });
+}
+
 export { expect };

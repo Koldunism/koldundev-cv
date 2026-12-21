@@ -32,7 +32,8 @@ export type CvView = {
   timezone: string;
   emailParts: { user: string; domain: string };
   linkedinUrl: string;
-  impactStats: { id: string; figure: string; caption: string }[];
+  /** `href` only on the build stat: it opens "How this was built" (E02). */
+  impactStats: { id: string; figure: string; caption: string; href?: string }[];
   highlights: { n: number; text: string; href: string }[];
   stack: { id: string; group: string; items: string[] }[];
   experience: {
@@ -71,6 +72,9 @@ function splitEmail(email: string): { user: string; domain: string } {
   return { user: email.slice(0, at), domain: email.slice(at + 1) };
 }
 
+/** Route of the build appendix (E02); the build stat links to it. */
+export const HOW_THIS_WAS_BUILT_PATH = "/how-this-was-built";
+
 export function toCvView(cv: CvContent, build: BuildStat | null): CvView {
   const sections = cvSectionsOf(cv);
   return {
@@ -87,7 +91,16 @@ export function toCvView(cv: CvContent, build: BuildStat | null): CvView {
       if (stat.kind === "static") {
         return [{ id: stat.id, figure: stat.figure, caption: stat.caption }];
       }
-      return build ? [{ id: stat.id, figure: build.figure, caption: build.caption }] : [];
+      return build
+        ? [
+            {
+              id: stat.id,
+              figure: build.figure,
+              caption: build.caption,
+              href: HOW_THIS_WAS_BUILT_PATH,
+            },
+          ]
+        : [];
     }),
     highlights: cv.highlights.map((highlight, index) => ({
       n: index + 1,

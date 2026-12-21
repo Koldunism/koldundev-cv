@@ -407,8 +407,8 @@ jobs:
 
       - name: Build for production
         env:
-          # Fails the build without the `launch` tag or on a shallow clone (issue #66).
-          REQUIRE_LAUNCH_TAG: "true"
+          # Fails the build without the `v1` tag or on a shallow clone (issues #66, #8).
+          REQUIRE_FREEZE_TAG: "true"
         run: pnpm dlx vercel@69.5.1 build --prod --token="$VERCEL_TOKEN"
 
       - name: Deploy the prebuilt output

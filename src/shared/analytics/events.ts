@@ -19,7 +19,19 @@ export type EventMap = {
     latency_ms: number;
   };
   build_artifact_opened: {
-    artifact: "idea_brief" | "market_research" | "prd" | "adr" | "stories" | "ci_run" | "repo";
+    artifact:
+      | "idea_brief"
+      | "market_research"
+      | "prd"
+      | "ux"
+      | "system_design"
+      | "adr"
+      | "stories"
+      | "tasks"
+      | "release"
+      | "ci_run"
+      | "repo"
+      | "suite";
   };
   contact_clicked: { channel: "email" | "linkedin" };
 };
