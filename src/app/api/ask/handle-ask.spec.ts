@@ -13,7 +13,7 @@ import {
   RateLimitedError,
   UpstreamError,
 } from "@/shared/errors/domain-errors";
-import { clientIp, createAskHandler } from "./handle-ask";
+import { createAskHandler } from "./handle-ask";
 
 const SITE = "https://cv.example.com";
 
@@ -198,14 +198,5 @@ describe("POST /api/ask", () => {
     });
     expect((await handler(ask(valid))).status).toBe(403);
     expect(useCase.limiter.calls).toBe(0);
-  });
-});
-
-describe("clientIp", () => {
-  it("takes the first x-forwarded-for address, or null", () => {
-    expect(clientIp(new Headers({ "x-forwarded-for": " 203.0.113.7 , 10.0.0.1" }))).toBe(
-      "203.0.113.7",
-    );
-    expect(clientIp(new Headers())).toBeNull();
   });
 });

@@ -7,6 +7,7 @@ import { CvHeader } from "./_components/cv-header";
 import { DeepView } from "./_components/deep-view";
 import { DocFooter } from "./_components/doc-footer";
 import { DocMeta } from "./_components/doc-meta";
+import { JobFitDrawer } from "./_components/job-fit/job-fit-drawer";
 import { PrimaryCtas } from "./_components/primary-ctas";
 import { SummaryView } from "./_components/summary-view";
 import { ViewToggle } from "./_components/view-toggle";
@@ -51,6 +52,7 @@ export default function HomePage() {
       </main>
       <DocFooter view={view} rev={rev} />
       <AskDock />
+      <JobFitDrawer emailParts={view.emailParts} />
     </>
   );
 }

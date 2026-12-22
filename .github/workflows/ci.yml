@@ -353,6 +353,12 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: pnpm eval:ask
 
+      - name: Job Fit evals
+        if: steps.scope.outputs.run == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: pnpm eval:job-fit
+
       - name: Evals skipped (nothing that shapes an answer changed)
         if: steps.scope.outputs.run != 'true'
         run: echo "No change to the prompt, the CV, the battery or the dependencies; the model was not called."

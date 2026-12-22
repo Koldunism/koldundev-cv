@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowedOriginFromEnv, assertSameOriginJsonPost } from "./request-guard";
+import { allowedOriginFromEnv, assertSameOriginJsonPost, clientIp } from "./request-guard";
 
 const SITE = "https://cv.example.com";
 const opts = { maxBytes: 32 * 1024, allowedOrigin: SITE };
@@ -120,5 +120,14 @@ describe("allowedOriginFromEnv", () => {
   it("fails closed (null) when nothing is configured or the value is not a URL", () => {
     expect(allowedOriginFromEnv({})).toBeNull();
     expect(allowedOriginFromEnv({ SITE_URL: "not a url" })).toBeNull();
+  });
+});
+
+describe("clientIp", () => {
+  it("takes the first x-forwarded-for address, or null", () => {
+    expect(clientIp(new Headers({ "x-forwarded-for": " 203.0.113.7 , 10.0.0.1" }))).toBe(
+      "203.0.113.7",
+    );
+    expect(clientIp(new Headers())).toBeNull();
   });
 });

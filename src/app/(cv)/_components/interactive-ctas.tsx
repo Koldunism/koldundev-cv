@@ -3,6 +3,7 @@
 import { outlineButton } from "../../_shared/button-styles";
 import { useIsClient } from "../../_shared/use-is-client";
 import { openAsk } from "../_lib/ask-events";
+import { openJobFit } from "../_lib/job-fit-events";
 
 const base = "inline-flex min-h-11 items-center rounded-sm px-4 font-mono text-ui md:min-h-10";
 const primary = `${base} bg-text-primary text-on-ink`;
@@ -10,7 +11,7 @@ const secondary = outlineButton;
 
 /**
  * Real buttons exist only in the browser: without JavaScript they would do nothing. "Ask this
- * document" opens the Ask dock (E03); Job Fit arrives with E04, so its button stays disabled.
+ * document" opens the Ask dock (E03) and "Check fit with your role" the Job Fit drawer (E04).
  *
  * Before hydration (and for the whole life of a no-JS page that supports `scripting: none`)
  * invisible placeholders with the same text reserve the exact space, so Email and LinkedIn do
@@ -35,12 +36,7 @@ export function InteractiveCtas() {
       <button type="button" onClick={() => openAsk("hero")} className={primary}>
         Ask this document
       </button>
-      <button
-        type="button"
-        disabled
-        title="Coming soon"
-        className={`${secondary} disabled:cursor-not-allowed disabled:opacity-60`}
-      >
+      <button type="button" onClick={openJobFit} className={`${secondary} hover:bg-bg-subtle`}>
         Check fit with your role
       </button>
     </>

@@ -7,9 +7,10 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-/** Paths whose changes can change what Ask (and later Job Fit) answers. */
+/** Paths whose changes can change what Ask or Job Fit answers. */
 export const ANSWER_AFFECTING_PATHS = [
   "src/modules/ask/",
+  "src/modules/job-fit/",
   "src/modules/profile/",
   "src/shared/contracts/",
   "evals/",

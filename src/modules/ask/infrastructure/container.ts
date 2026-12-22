@@ -8,6 +8,8 @@ import {
 import { loadCv } from "@/modules/profile/infrastructure/load-cv";
 import { dailyCap } from "@/modules/rate-limit/domain/policy";
 import { DrizzleRateLimiter } from "@/modules/rate-limit/infrastructure/drizzle-rate-limiter";
+import { rateLimitSecret } from "@/modules/rate-limit/infrastructure/rate-limit-secret";
+import { ScriptedRateLimiter } from "@/modules/rate-limit/infrastructure/scripted-rate-limiter";
 import { getDb } from "@/shared/db/client";
 import { e2eModeEnabled } from "@/shared/testing/e2e-guard";
 import { AskQuestion } from "../application/ask-question";
@@ -15,18 +17,8 @@ import { citationIndexOf } from "../domain/citation-mapper";
 import { buildSystemPrompt } from "../domain/system-prompt";
 import { AnthropicLlmGateway, ASK_MODEL } from "./anthropic-llm-gateway";
 import { DrizzleQuestionLog } from "./drizzle-question-log";
-import { ScriptedLlmGateway, ScriptedRateLimiter } from "./e2e-doubles";
+import { ScriptedLlmGateway } from "./e2e-doubles";
 import { NoopQuestionLog } from "./noop-question-log";
-
-const MIN_SECRET_LENGTH = 32;
-
-function rateLimitSecret(env: Record<string, string | undefined>): string {
-  const secret = env.RATE_LIMIT_SECRET ?? "";
-  if (secret.length < MIN_SECRET_LENGTH) {
-    throw new Error(`RATE_LIMIT_SECRET must have at least ${MIN_SECRET_LENGTH} characters`);
-  }
-  return secret;
-}
 
 function firstExperienceTitle(documents: readonly CitationDocument[]): string {
   return documents.find((doc) => doc.sectionId.startsWith("exp-"))?.title ?? "";

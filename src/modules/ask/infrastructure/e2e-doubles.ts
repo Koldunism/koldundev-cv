@@ -1,10 +1,6 @@
 import "server-only";
-import {
-  BudgetExhaustedError,
-  RateLimitedError,
-  UpstreamError,
-} from "@/shared/errors/domain-errors";
-import type { ConsumeResult, LlmChunk, LlmGateway, RateLimiter } from "../application/ports";
+import { UpstreamError } from "@/shared/errors/domain-errors";
+import type { LlmChunk, LlmGateway } from "../application/ports";
 
 /**
  * Test doubles wired only when the E2E runner sets `E2E=1` (never in production). The browser
@@ -18,9 +14,6 @@ export const E2E_MARKERS = {
   slow: "[e2e:slow]",
   html: "[e2e:html]",
 } as const;
-
-/** Visitor IPs (TEST-NET-2) that make the scripted limiter answer 429 or 503. */
-export const E2E_IPS = { rateLimited: "192.0.2.29", budget: "192.0.2.53" } as const;
 
 function sleep(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -68,13 +61,5 @@ export class ScriptedLlmGateway implements LlmGateway {
     if (question.includes(E2E_MARKERS.midstreamError)) throw new UpstreamError("scripted");
     yield { kind: "citation", documentTitle: this.citeTitle };
     yield { kind: "end" };
-  }
-}
-
-export class ScriptedRateLimiter implements RateLimiter {
-  async consume({ ip }: { ip: string | null }): Promise<ConsumeResult> {
-    if (ip === E2E_IPS.rateLimited) return { ok: false, error: new RateLimitedError(65) };
-    if (ip === E2E_IPS.budget) return { ok: false, error: new BudgetExhaustedError() };
-    return { ok: true };
   }
 }

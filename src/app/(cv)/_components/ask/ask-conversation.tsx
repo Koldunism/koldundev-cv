@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { type FormEvent, type ReactNode, type RefObject, useEffect, useRef } from "react";
 import { QUESTION_MAX_CHARS } from "@/shared/contracts/ask";
+import { panelOutlineButton as outlineButton, primaryButton } from "../../../_shared/button-styles";
 import type { AskSession, Citation, Exchange } from "../../_lib/ask-session";
 import { CitationChip } from "./citation-chip";
 import { BudgetNotice, Notice, RateLimitNotice } from "./rate-limit-notice";
@@ -13,11 +14,6 @@ export const SUGGESTED_QUESTIONS = [
   "What did he build at Santander?",
   "Is he open to remote or hybrid roles?",
 ] as const;
-
-const primaryButton =
-  "inline-flex min-h-11 shrink-0 items-center justify-center rounded-sm bg-text-primary px-4 font-mono text-ui text-on-ink disabled:cursor-not-allowed disabled:bg-border-strong";
-const outlineButton =
-  "inline-flex min-h-11 shrink-0 items-center justify-center rounded-sm border border-border-strong bg-bg-surface px-4 font-mono text-ui text-text-primary hover:bg-bg-subtle";
 
 export type AskConversationProps = {
   session: AskSession;

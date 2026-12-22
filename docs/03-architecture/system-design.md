@@ -64,10 +64,11 @@ JobFitResponse  = {
   requirements: Array<{                      // max 20
     requirement: string,
     status: 'match' | 'partial' | 'gap',
-    evidence: Array<{ sectionId: SectionId, quote: string }>,   // [] when gap
+    evidence: Array<{ sectionId: SectionId, label: string, quote: string }>,   // [] when gap; quote ≤ 200, literal
     note?: string                            // partial: what is missing
   }>,
   summary: { total: number, matched: number, partial: number, gap: number },
+  truncated: boolean,                        // the description listed more than 20 requirements
   latencyMs: number
 }
 

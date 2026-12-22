@@ -72,3 +72,9 @@ export function allowedOriginFromEnv(env: Record<string, string | undefined>): s
     return null;
   }
 }
+
+/** First address of `x-forwarded-for` (set by the platform); `null` when absent. */
+export function clientIp(headers: Headers): string | null {
+  const first = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return first ? first : null;
+}
