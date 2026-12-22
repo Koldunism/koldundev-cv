@@ -13,7 +13,7 @@
 ## 2. Completado y Verificado
 - Local, el 2026-12-22: `pnpm lint` ✓, `pnpm typecheck` ✓, `pnpm test` 468 ✓, `pnpm build` ✓ (home estática), `pnpm test:e2e` 223 ✓ y 13 skipped, `pnpm prepublish:check` sin hallazgos.
 - Navegador real con Playwright MCP a 1440 y 375: sin desborde y con un solo scroll en el drawer (test de regresión rojo→verde).
-- CI de `main` (run 50937400492) todo en verde: evals reales de Ask 34/34 y de Job Fit 12/12 (p95 7,9 s), Lighthouse, Semgrep, Trivy, AgentShield y deploy a Vercel.
+- CI de `main` tras el merge de #113 todo en verde: evals reales de Ask 34/34 y de Job Fit 12/12 (p95 7,9 s), Lighthouse, Semgrep, Trivy, AgentShield y deploy a Vercel.
 - Producción (https://koldundev-cv.vercel.app): CTA "Check fit with your role" presente; `/api/job-fit` responde 403 a un origen ajeno, 400 a un texto corto y 415 a `text/plain`, sin llamar al modelo.
 - `/code-auditor`: aprobado con observaciones; todas las de código están corregidas.
 - Suite `ai-swe-suite` (`640fdff`, pusheado a `main`): qa-verifier avisa de que Playwright puede reutilizar un servidor viejo en el puerto.
