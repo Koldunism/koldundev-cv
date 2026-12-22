@@ -32,14 +32,13 @@
 - **Penpot MCP** se cuelga (timeouts de minutos) después de construir o exportar un tablero pesado. No mandar llamadas en paralelo ni reintentar en bucle: esperar y seguir con otra cosa.
 
 ## 5. Bloqueos, Riesgos y Pendientes Conocidos
-- **Revisión del owner:** (a) la página de Penpot "E04 · Job Fit". Por los cuelgues solo tiene "Desktop / 00 entry", "Desktop / 03 result" y un "Mobile / 03 result" sin exportar. La implementación sí se verificó en navegador a 375 y 1440. (b) Los 12 casos de `evals/job-fit-set.jsonl`, redactados por el agente; US-02 #4 pedía ofertas reales anonimizadas. La aprobación del diseño se registró como delegada ("no me pidas confirmaciones").
-- **Prueba real en producción de Job Fit:** no se hizo porque tiene costo. Recomendado: que el owner pegue una oferta real en https://koldundev-cv.vercel.app.
-- **Deuda menor:** el botón secundario de `interactive-ctas.tsx` repite `outlineButtonInteractive`. Falta comprobar si la hoja de Ask en móvil tiene el mismo doble scroll que tenía el drawer.
+- **Revisión del owner:** (a) la página de Penpot "E04 · Job Fit", completa desde el 2026-12-22 (25 tableros: 12 de escritorio, 10 de móvil y 3 de tablet). Se revisó por exportación el resultado en escritorio y en móvil; el resto se construyó con los mismos helpers. (b) Los 12 casos de `evals/job-fit-set.jsonl`, redactados por el agente; US-02 #4 pedía ofertas reales anonimizadas.
+- **Prueba real en producción de Job Fit:** hecha por el owner el 2026-12-22. El tope de gasto de Anthropic está configurado (owner, 2026-12-22).
+- **Sin deuda pendiente de E04:** el CTA usa `outlineButtonInteractive` (#115). La hoja de Ask en móvil no tiene el doble scroll (comprobado a 375 px). Falta confirmar en PostHog los eventos de producción (PRD §7).
 
 ## 6. Siguientes Pasos Exactos (1 a 3 Acciones)
-1. **El owner revisa Penpot "E04 · Job Fit" y `evals/job-fit-set.jsonl`, y prueba Job Fit en producción con una oferta real.** Skill: `/ux-system` · Modelo: `Opus` · Archivo: `docs/04-specs/stories/e04-job-fit.md`
-2. **Completar los tableros de Penpot que faltan** (mobile y tablet: empty, loading, errores, over20) cuando el MCP responda. Skill: `/ux-system` · Modelo: `Sonnet` · Archivo: `docs/02-ux/user-flows.md`
-3. **Elegir la siguiente épica del PRD.** Skill: `/story-refiner` · Modelo: `Opus` · Archivo: `docs/01-discovery/PRD.md`
+1. **El owner revisa Penpot "E04 · Job Fit" y `evals/job-fit-set.jsonl`, y confirma los eventos de producción en PostHog.** Skill: `/prod-triage` · Modelo: `Opus` · Archivo: `docs/01-discovery/PRD.md`
+2. **Post-MVP: página pública de evals o case studies de UBIX y Santander** (los case studies necesitan métricas reales del owner). Skill: `/story-refiner` · Modelo: `Opus` · Archivo: `docs/01-discovery/PRD.md`
 
 ## 7. Snapshot Automático de Git
 ### Últimos Commits

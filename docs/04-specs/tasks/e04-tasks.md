@@ -3,7 +3,7 @@
 - **Historia fuente:** `docs/04-specs/stories/e04-job-fit.md` · Issues #14 (US-01) y #15 (US-02)
 - **Estado:** T01–T10 implementadas el 2026-12-22 en `feat/e04-job-fit`.
 - **Arquitectura fuente:** ADR-004 §3 (Structured Outputs, validación de evidencia), ADR-005 (límite de peticiones), ADR-006 (eventos), `system-design.md` §3 (contratos)
-- **Diseño:** Penpot, archivo "CV Web", página "E04 · Job Fit". **Aprobación delegada por el owner el 2026-12-22** ("dale, avanza y no me pidas confirmaciones"), después de que eligiera el drawer como Ask.
+- **Diseño:** Penpot, archivo "CV Web", página "E04 · Job Fit". **Aprobación delegada por el owner el 2026-12-22** ("dale, avanza y no me pidas confirmaciones"), después de que eligiera el drawer como Ask. Tableros: Desktop 00 entry · 01 empty · 02 short · 03 result · 04 loading · 05 slow · 06 notjd · 07 error · 08 ratelimit · 09 budget · 10 over20 · 11 back-from-citation; Mobile 00 entry · 01 empty · 02 short · 03 result · 04 loading · 06 notjd · 07 error · 08 ratelimit · 09 budget · 11 back-from-citation; Tablet 00 entry · 03 result · 07 error.
 
 ## Decisiones del owner (2026-12-22)
 - **Drawer como Ask:** 720px en escritorio y hoja a pantalla completa en tablet y móvil. Una cita cierra el drawer sin perder el resultado.
