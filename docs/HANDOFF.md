@@ -32,12 +32,12 @@
 - **Penpot MCP** se cuelga (timeouts de minutos) después de construir o exportar un tablero pesado. No mandar llamadas en paralelo ni reintentar en bucle: esperar y seguir con otra cosa.
 
 ## 5. Bloqueos, Riesgos y Pendientes Conocidos
-- **Revisión del owner:** (a) la página de Penpot "E04 · Job Fit", completa desde el 2026-12-22 (25 tableros: 12 de escritorio, 10 de móvil y 3 de tablet). Se revisó por exportación el resultado en escritorio y en móvil; el resto se construyó con los mismos helpers. (b) Los 12 casos de `evals/job-fit-set.jsonl`, redactados por el agente; US-02 #4 pedía ofertas reales anonimizadas.
+- **Revisión del owner:** las 12 ofertas de prueba quedaron aprobadas (2026-12-22). La página de Penpot "E04 · Job Fit" está completa (25 tableros) y se revisaron 12 por exportación contra la app; queda que el owner la mire.
 - **Prueba real en producción de Job Fit:** hecha por el owner el 2026-12-22. El tope de gasto de Anthropic está configurado (owner, 2026-12-22).
 - **Sin deuda pendiente de E04:** el CTA usa `outlineButtonInteractive` (#115). La hoja de Ask en móvil no tiene el doble scroll (comprobado a 375 px). Falta confirmar en PostHog los eventos de producción (PRD §7).
 
 ## 6. Siguientes Pasos Exactos (1 a 3 Acciones)
-1. **El owner revisa Penpot "E04 · Job Fit" y `evals/job-fit-set.jsonl`, y confirma los eventos de producción en PostHog.** Skill: `/prod-triage` · Modelo: `Opus` · Archivo: `docs/01-discovery/PRD.md`
+1. **El owner activa "Enable cookieless tracking" en PostHog y confirma los eventos de producción** (pasos en `docs/05-release/publish-checklist.md` §2.6); después se tilda el último criterio de PRD §7. Skill: `/prod-triage` · Modelo: `Opus` · Archivo: `docs/01-discovery/PRD.md`
 2. **Post-MVP: página pública de evals o case studies de UBIX y Santander** (los case studies necesitan métricas reales del owner). Skill: `/story-refiner` · Modelo: `Opus` · Archivo: `docs/01-discovery/PRD.md`
 
 ## 7. Snapshot Automático de Git
