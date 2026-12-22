@@ -4,7 +4,7 @@
  */
 export type EventMap = {
   view_mode_switched: { to_mode: "summary" | "deep" };
-  chat_started: { entry_point: "hero" | "floating" | "suggested_question" };
+  chat_started: { entry_point: "hero" | "floating" | "suggested_question" | "job_fit" };
   chat_answer_received: {
     latency_ms: number;
     citations_count: number;

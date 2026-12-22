@@ -98,7 +98,7 @@ flowchart TD
 ---
 
 ## F3 — Job Fit (E-04, P1)
-- **Punto de entrada:** CTA "Check fit with your role" (en 30-second view y en Deep dive) → sección o *drawer* de Job Fit.
+- **Punto de entrada:** CTA "Check fit with your role" (en 30-second view y en Deep dive) → *drawer* modal de Job Fit (owner, 2026-12-22): 720px a la derecha desde 1280px y hoja a pantalla completa por debajo. Penpot "E04 · Job Fit"; aprobación delegada por el owner el 2026-12-22.
 - **Objetivo del usuario:** ver con evidencia qué requisitos de **su** puesto cubre Juan Gabriel y cuáles no.
 
 ```mermaid
@@ -112,18 +112,21 @@ flowchart TD
     F -->|OK| G[Summary + JobFitTable]
     F -->|Not a job description| H[Ask to paste a real one]
     F -->|429| I[Rate-limit notice]
+    F -->|503| M[Budget notice]
     F -->|5xx| J[Error + Retry<br/>keeps text]
-    G --> K[CitationChip → §]
+    G --> K[CitationChip → §<br/>drawer closes]
+    K --> N[↩ Back to Job Fit results]
+    N --> G
     G --> L[Ask a follow-up → F2]
 ```
 
 **Estados:**
 | Estado | Comportamiento y copy |
 | :--- | :--- |
-| **Vacío** | Título "Check fit with your role". Texto: "Paste the job description. You'll get each requirement mapped to evidence from my CV, including honest gaps. The text is analyzed once and **not stored**." Textarea vacío con el placeholder "Paste the full job description (responsibilities + requirements)…" y el contador `0 / 6000`. |
+| **Vacío** | Título "Check fit with your role". Texto: "Paste the job description. You'll get each requirement mapped to evidence from my CV, including honest gaps. The text is analyzed once and **not stored**." Textarea vacío con el placeholder "Paste the full job description (responsibilities + requirements)…" y el contador `0 / 6,000` (cuenta lo mismo que el servidor: sin espacios al principio ni al final). |
 | **Cargando** | El botón "Analyze" pasa a `loading`. Skeleton de la tabla con 6 filas de alto fijo y el mensaje `aria-live`: "Reading the requirements… mapping evidence…". Tiempo esperado en p95: < 15 s. Si pasa de 20 s: "Taking longer than usual…" con opción [Cancel]. |
-| **Error recuperable** | **Muy corto:** "That looks too short to be a job description (min 200 characters)." **Muy largo:** "Please trim it to 6,000 characters (requirements section is enough)." **No es una oferta de empleo:** "I couldn't find job requirements in that text. Paste a job description to compare." **Límite (429):** "Job Fit is limited to 3 analyses per hour. Try again in {mm:ss}." **5xx:** "The analysis failed on my side. Your text is still here." con [Retry]. |
-| **Datos reales** | Resumen: "**9 of 12** requirements with evidence · **3 honest gaps**". Tabla Requirement · Evidence · Status: (`✓ Match` con cita, `◐ Partial` con cita y nota de la diferencia, `✕ Gap` con la frase literal "No evidence in my CV", sin justificaciones inventadas). Hasta 20 requisitos; si la oferta tiene más: "Showing the 20 most specific requirements." Los requisitos largos se ajustan en varias líneas; en móvil cada fila es una tarjeta. CTA final: "Ask a follow-up" (F2) y "Email me about this role" (abre `mailto:` con asunto prellenado, sin incluir el texto de la oferta). |
+| **Error recuperable** | **Muy corto:** "That looks too short to be a job description (min 200 characters)." **Muy largo:** "Please trim it to 6,000 characters (requirements section is enough)." **No es una oferta de empleo:** "I couldn't find job requirements in that text. Paste a job description to compare." **Texto con caracteres invisibles (400):** "Please paste plain text: hidden formatting characters are not allowed." **Límite (429):** "Job Fit is limited to 3 analyses per hour. Try again in {mm:ss}." con "Analyze" deshabilitado hasta el fin de la cuenta. **Presupuesto diario (503):** "Job Fit is resting for today (daily budget reached)." **5xx:** "The analysis failed on my side. Your text is still here." con [Retry]. El texto pegado se conserva en todos los casos. |
+| **Datos reales** | Resumen: "**9 of 12** requirements with evidence · **3 honest gaps**". Tabla Requirement · Evidence · Status: (`✓ Match` con cita, `◐ Partial` con cita y nota de la diferencia, `✕ Gap` con la frase literal "No evidence in my CV", sin justificaciones inventadas). Hasta 20 requisitos; si la oferta tiene más: "Showing the 20 most specific requirements." Los requisitos largos se ajustan en varias líneas; en móvil cada fila es una tarjeta. Encima del resumen, la barra "Your job description · N characters" con [Edit text], que vuelve al formulario con el texto. El resumen recibe el foco al llegar. CTA final: "Ask a follow-up" (cierra el drawer y abre F2) y "Email me about this role" (abre `mailto:` con el asunto "About your fit for a role", sin incluir el texto de la oferta). Al seguir una cita, el drawer se cierra, la página va a la sección y aparece "↩ Back to Job Fit results", que reabre el mismo resultado; cerrar con [Close ✕] o `Escape` también lo conserva en memoria hasta recargar. |
 
 ---
 

@@ -21,4 +21,10 @@ describe("email helpers", () => {
       "mailto:ada@example.com?subject=Your%20CV%20%E2%80%94%20let%27s%20talk",
     );
   });
+
+  it("takes another subject, and nothing else (Job Fit never mails the job description)", () => {
+    expect(mailtoHref(parts, "About your fit for a role")).toBe(
+      "mailto:ada@example.com?subject=About%20your%20fit%20for%20a%20role",
+    );
+  });
 });

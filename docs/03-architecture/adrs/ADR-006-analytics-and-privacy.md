@@ -18,10 +18,10 @@
 | Evento | Capa | Propiedades (sin PII) |
 | :--- | :--- | :--- |
 | `view_mode_switched` | Cliente | `to_mode` |
-| `chat_started` | Cliente | `entry_point` |
+| `chat_started` | Cliente | `entry_point` (`hero`\|`floating`\|`suggested_question`\|`job_fit`) |
 | `chat_answer_received` | Cliente (con metadatos del evento `done`) | `latency_ms`, `citations_count`, `refused`, `turn_index` |
 | `chat_rate_limited` | Cliente (al recibir 429) | `feature` |
-| `job_fit_completed` | Cliente (con metadatos de la respuesta) | `requirements_count`, `matched_count`, `gap_count`, `latency_ms` |
+| `job_fit_completed` | Cliente (con metadatos de la respuesta) | `requirements_count`, `matched_count` (requisitos con evidencia: `match` + `partial`), `gap_count`, `latency_ms` |
 | `build_artifact_opened` | Cliente | `artifact` (`idea_brief`, `market_research`, `prd`, `ux`, `system_design`, `adr`, `stories`, `tasks`, `release`, `ci_run`, `repo`, `suite`; valores ampliados el 2026-12-21, E02 D-06) |
 | `contact_clicked` | Cliente | `channel` |
 

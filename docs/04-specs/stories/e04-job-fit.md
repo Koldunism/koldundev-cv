@@ -1,7 +1,8 @@
 # Historias de Usuario — Épica E-04: Job Fit (P1)
 
 - **PRD de referencia:** `docs/01-discovery/PRD.md` (E-04, P1: primera en el plan de recorte) · UX: `user-flows.md` §F3 · Arquitectura: ADR-004 §2.3 (Structured Outputs, validación de evidencia), ADR-005, `system-design.md` §3
-- **Estado:** Ready for Engineering
+- **Estado:** Implemented (2026-12-22)
+- **Diseño:** Penpot, archivo "CV Web", página "E04 · Job Fit" (drawer de 720px en escritorio y hoja a pantalla completa en tablet y móvil, con todos los estados de §F3). Aprobación **delegada por el owner el 2026-12-22** ("dale, avanza y no me pidas confirmaciones"), tras elegir el formato drawer como Ask.
 
 > **Regla común de autorización:** `POST /api/job-fit` es público y anónimo, con los mismos controles que `/api/ask`: comprobación de `Origin` (si no coincide → `403`), solo `application/json` (si no → `415`) y límite de peticiones. IDOR no aplica: no se guarda nada por visitante. **El texto de la descripción de puesto nunca se persiste ni se registra en logs** (PRD no-go).
 
@@ -91,3 +92,18 @@
 4. **Concurrencia e Idempotencia:** Validación pura y determinista (tests unitarios con fixtures).
 5. **Datos y Borrado:** N/A (sin persistencia).
 6. **Telemetría PostHog:** `job_fit_completed` refleja los contadores **después** de la validación.
+
+---
+
+## Decisiones de implementación (2026-12-22)
+- **Formato:** drawer modal como Ask (elección del owner). Una cita cierra el drawer, lleva a la sección y deja el botón "↩ Back to Job Fit results", que reabre el mismo resultado.
+- **Evidencia con `label`:** cada evidencia lleva `{sectionId, label, quote}` para pintar la CitationChip sin otra búsqueda en el cliente.
+- **`truncated`:** la respuesta indica si se mostraron solo los 20 requisitos más específicos ("Showing the 20 most specific requirements.").
+- **Regla estricta de gap:** una tecnología parecida o relacionada (otro lenguaje, framework, base de datos, broker, cloud u orquestador) no es evidencia; el requisito sale como `gap`. Ajustada tras la primera corrida real de evals (8/12 → 12/12).
+- **Cita literal con límites de palabra** (auditoría 2026-12-22): "Java" dentro de "JavaScript" no es evidencia de Java; la cita tiene que empezar y terminar en un límite de palabra.
+- **Etiquetas `<job_description>` coladas en el texto** se quitan hasta que no quede ninguna, también anidadas o con espacios y atributos (auditoría 2026-12-22).
+- **Requisitos repetidos:** el servidor muestra una sola vez un requisito repetido (misma redacción normalizada).
+- **`matched_count`** de `job_fit_completed` cuenta `match + partial` ("con evidencia"), igual que el titular; `gap_count` cuenta las carencias.
+- **400 por caracteres invisibles:** copy nuevo "Please paste plain text: hidden formatting characters are not allowed." (las longitudes se validan en el cliente antes de enviar).
+- **"Ask a follow-up"** abre Ask con `entry_point: "job_fit"` (nuevo valor de `chat_started`).
+- **Evals:** `evals/job-fit-set.jsonl` (12 casos anonimizados redactados por el agente para revisión del owner) y `pnpm eval:job-fit`, en CI con las mismas condiciones que las de Ask.

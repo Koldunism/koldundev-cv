@@ -1,7 +1,11 @@
 import type { AskQuestion } from "@/modules/ask/application/ask-question";
 import { AskRequestSchema, type AskStreamEvent } from "@/shared/contracts/ask";
 import { toHttpStatus } from "@/shared/errors/domain-errors";
-import { allowedOriginFromEnv, assertSameOriginJsonPost } from "@/shared/http/request-guard";
+import {
+  allowedOriginFromEnv,
+  assertSameOriginJsonPost,
+  clientIp,
+} from "@/shared/http/request-guard";
 
 export const MAX_BODY_BYTES = 32_768;
 
@@ -13,12 +17,6 @@ type Deps = {
 };
 
 const isTerminal = (event: AskStreamEvent) => event.type === "done" || event.type === "error";
-
-/** First address of `x-forwarded-for` (set by the platform); `null` when absent. */
-export function clientIp(headers: Headers): string | null {
-  const first = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return first ? first : null;
-}
 
 function errorResponse(event: Extract<AskStreamEvent, { type: "error" }>): Response {
   const headers: Record<string, string> = {};

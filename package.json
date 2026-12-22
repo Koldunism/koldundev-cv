@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "eval:ask": "tsx --conditions=react-server scripts/evals/ask-evals-cli.ts",
+    "eval:job-fit": "tsx --conditions=react-server scripts/evals/job-fit-evals-cli.ts",
     "prepublish:check": "node scripts/prepublish-check.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",

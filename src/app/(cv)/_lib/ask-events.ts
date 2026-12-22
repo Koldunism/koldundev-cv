@@ -1,5 +1,5 @@
 /** How the visitor reached Ask: the `entry_point` of `chat_started` (ADR-006). */
-export type AskEntryPoint = "hero" | "floating" | "suggested_question";
+export type AskEntryPoint = "hero" | "floating" | "suggested_question" | "job_fit";
 
 const OPEN_EVENT = "ask:open";
 
