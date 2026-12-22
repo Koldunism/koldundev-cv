@@ -34,11 +34,12 @@
 ## 5. Bloqueos, Riesgos y Pendientes Conocidos
 - **Revisión del owner:** las 12 ofertas de prueba quedaron aprobadas (2026-12-22). La página de Penpot "E04 · Job Fit" está completa (25 tableros) y se revisaron 12 por exportación contra la app; queda que el owner la mire.
 - **Prueba real en producción de Job Fit:** hecha por el owner el 2026-12-22. El tope de gasto de Anthropic está configurado (owner, 2026-12-22).
-- **Sin deuda pendiente de E04:** el CTA usa `outlineButtonInteractive` (#115). La hoja de Ask en móvil no tiene el doble scroll (comprobado a 375 px). Falta confirmar en PostHog los eventos de producción (PRD §7).
+- **Sin deuda pendiente de E04:** el CTA usa `outlineButtonInteractive` (#115). La hoja de Ask en móvil no tiene el doble scroll (comprobado a 375 px).
+- **PostHog activo en producción** (2026-12-22): el owner creó el proyecto UE, activó el seguimiento sin cookies y cargó las dos variables en Vercel; los eventos llegan. Todos los criterios de lanzamiento de PRD §7 están tildados: el MVP está cerrado.
 
 ## 6. Siguientes Pasos Exactos (1 a 3 Acciones)
-1. **El owner activa "Enable cookieless tracking" en PostHog y confirma los eventos de producción** (pasos en `docs/05-release/publish-checklist.md` §2.6); después se tilda el último criterio de PRD §7. Skill: `/prod-triage` · Modelo: `Opus` · Archivo: `docs/01-discovery/PRD.md`
-2. **Post-MVP: página pública de evals o case studies de UBIX y Santander** (los case studies necesitan métricas reales del owner). Skill: `/story-refiner` · Modelo: `Opus` · Archivo: `docs/01-discovery/PRD.md`
+1. **Post-MVP: página pública de evals o case studies de UBIX y Santander** (los case studies necesitan métricas reales del owner). Skill: `/story-refiner` · Modelo: `Opus` · Archivo: `docs/01-discovery/PRD.md`
+2. **Mejoras chicas de analítica (opcionales):** registrar un pageview en cada navegación interna (hoy solo cuenta la primera página) y un test de componente de que Email y LinkedIn disparan `contact_clicked`. Skill: `/ui-builder` · Modelo: `Sonnet` · Archivo: `src/shared/analytics/config.ts`
 
 ## 7. Snapshot Automático de Git
 ### Últimos Commits

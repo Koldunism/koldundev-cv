@@ -26,7 +26,7 @@ If the history scan ever reports a secret: **do not publish**. First rotate the 
    - a linear history.
 
    Force pushes and branch deletion are blocked, and the rules apply to admins too.
-6. **PostHog cookieless tracking.** The app sends every event with `cookieless_mode: "always"` (ADR-006). PostHog drops those events, with an ingestion warning, unless the project has **Settings → Project → Web analytics → Enable cookieless tracking** turned on; it is off by default and PostHog never turns it on by itself. Check it before trusting any production numbers, and test from a browser without an ad blocker and without Do Not Track (the app honours DNT).
+6. **PostHog cookieless tracking.** The app sends every event with `cookieless_mode: "always"` (ADR-006). PostHog drops those events, with an ingestion warning, unless the project has **Settings → Project → Web analytics → Enable cookieless tracking** turned on; it is off by default and PostHog never turns it on by itself. Check it before trusting any production numbers, and test from a browser without an ad blocker and without Do Not Track (the app honours DNT). **Configured on 2026-12-22:** the owner created the PostHog Cloud EU project, turned cookieless tracking on and set `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST` for Production in Vercel. Both are inlined at build time, so a change needs a new deploy (re-running the Deploy job is enough). Events took a few minutes to show up in PostHog.
 
 ## Published on 2026-12-21
 

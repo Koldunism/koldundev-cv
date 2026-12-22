@@ -94,5 +94,5 @@ Validar, dentro del apetito de **un fin de semana (19–20 dic 2026)**, que una 
 - [x] Batería adversarial de "Ask my CV" (y de Job Fit si se lanza) al 100% en CI (Ask 34/34 y Job Fit 12/12 tras el merge de E04).
 - [x] Lighthouse ≥ 95 en las 4 categorías (compuerta del CI sobre el build de producción).
 - [x] Tope de gasto mensual configurado en la consola de Anthropic (verificado por Juan Gabriel el 2026-12-22).
-- [ ] Despliegue verificado en producción con PostHog recibiendo los eventos de §5. Despliegue verificado; falta confirmar en PostHog los eventos de producción (incluidos los de Job Fit).
+- [x] Despliegue verificado en producción con PostHog recibiendo los eventos de §5 (owner, 2026-12-22: proyecto PostHog Cloud UE con seguimiento sin cookies; llegaron los eventos de vista, Ask, Job Fit, contacto y artefactos).
 - [x] Repo `Koldunism/koldundev-cv` pasado a público tras el escaneo de secretos y la revisión de `source/` y del historial de git.
