@@ -1,7 +1,7 @@
 # Historias de Usuario — Épica E-03: Ask my CV
 
 - **PRD de referencia:** `docs/01-discovery/PRD.md` (E-03) · UX: `user-flows.md` §F2 · Arquitectura: ADR-003, ADR-004 (Citations, Opus 5.5 `effort: "low"`), ADR-005, `system-design.md` §3, `diagrams/ask-request.mmd`
-- **Estado:** Ready for Engineering (decisiones A-0x confirmadas por el owner el 2026-12-19)
+- **Estado:** Implemented (2026-12-21, PR #100, en producción; decisiones A-0x confirmadas por el owner el 2026-12-19)
 - **Diseño (Design-First, `.claude/rules/22-design-first-penpot.md`):** maquetado en Penpot, archivo `New File 1` (`file-id=abd6e11f-0a53-80b6-8009-1f61e0bd2f32`), páginas `00 · Tokens & Components`, `E03 · Ask — Desktop 1440`, `E03 · Ask — Tablet 768` y `E03 · Ask — Mobile 375`, con todos los estados de US-01 a US-03. **Aprobado por el owner el 2026-12-20.** Las citas se numeran como en la vista deep real (`§1.1 UBIX`: §1 es Experience), no `§2.1` como en los ejemplos de abajo.
 - **Aterrizaje de las citas al perfil (#98):** el documento de perfil se parte por bloque visible: `Profile` (nombre, rol, resumen y "no certifications") → `#profile`, el header; `Availability` (ciudad y disponibilidad) → `#availability`, la franja DocMeta; `Key figures` (stats estáticas) → `#key-figures`, que solo muestra la vista de 30 segundos, así que el chip cambia a esa vista. Header y DocMeta están en ambas vistas: el chip no cambia de vista. Maquetado en el mismo archivo de Penpot (`Desktop / 11–13 … (#98)` y `Mobile / 12–14 … (#98)`), **aprobado por el owner el 2026-12-21.**
 
