@@ -1,7 +1,7 @@
 # Historias de Usuario — Épica E-01: CV Core
 
 - **PRD de referencia:** `docs/01-discovery/PRD.md` (E-01) · UX: `user-flows.md` §F1, §F5 · Diseño: `DESIGN.md` · Arquitectura: `system-design.md` §2, ADR-001, ADR-002
-- **Estado:** Ready for Engineering (decisiones A-0x confirmadas por el owner el 2026-12-19)
+- **Estado:** Implemented (2026-12-19, en producción; decisiones A-0x confirmadas por el owner el 2026-12-19)
 
 > **Regla común de autorización en E-01:** todo el contenido es público y de solo lectura. No hay rutas privadas ni mutaciones: no existe IDOR posible porque no hay recursos por usuario (ADR-003). Por eso los escenarios anti-IDOR de la plantilla no aplican y se reemplazan por escenarios de "dato que nunca debe exponerse".
 

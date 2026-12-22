@@ -1,7 +1,7 @@
 # Historias de Usuario — Épica E-04: Job Fit (P1)
 
 - **PRD de referencia:** `docs/01-discovery/PRD.md` (E-04, P1: primera en el plan de recorte) · UX: `user-flows.md` §F3 · Arquitectura: ADR-004 §2.3 (Structured Outputs, validación de evidencia), ADR-005, `system-design.md` §3
-- **Estado:** Implemented (2026-12-22)
+- **Estado:** Implemented (2026-12-22, PR #113; probado en producción por el owner el 2026-12-22)
 - **Diseño:** Penpot, archivo "CV Web", página "E04 · Job Fit" (drawer de 720px en escritorio y hoja a pantalla completa en tablet y móvil, con todos los estados de §F3). Aprobación **delegada por el owner el 2026-12-22** ("dale, avanza y no me pidas confirmaciones"), tras elegir el formato drawer como Ask.
 
 > **Regla común de autorización:** `POST /api/job-fit` es público y anónimo, con los mismos controles que `/api/ask`: comprobación de `Origin` (si no coincide → `403`), solo `application/json` (si no → `415`) y límite de peticiones. IDOR no aplica: no se guarda nada por visitante. **El texto de la descripción de puesto nunca se persiste ni se registra en logs** (PRD no-go).

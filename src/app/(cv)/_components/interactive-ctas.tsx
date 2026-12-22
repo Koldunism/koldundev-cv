@@ -1,13 +1,12 @@
 "use client";
 
-import { outlineButton } from "../../_shared/button-styles";
+import { outlineButton, outlineButtonInteractive } from "../../_shared/button-styles";
 import { useIsClient } from "../../_shared/use-is-client";
 import { openAsk } from "../_lib/ask-events";
 import { openJobFit } from "../_lib/job-fit-events";
 
 const base = "inline-flex min-h-11 items-center rounded-sm px-4 font-mono text-ui md:min-h-10";
 const primary = `${base} bg-text-primary text-on-ink`;
-const secondary = outlineButton;
 
 /**
  * Real buttons exist only in the browser: without JavaScript they would do nothing. "Ask this
@@ -25,7 +24,7 @@ export function InteractiveCtas() {
         <span aria-hidden="true" className={`${primary} js-placeholder invisible`}>
           Ask this document
         </span>
-        <span aria-hidden="true" className={`${secondary} js-placeholder invisible`}>
+        <span aria-hidden="true" className={`${outlineButton} js-placeholder invisible`}>
           Check fit with your role
         </span>
       </>
@@ -36,7 +35,7 @@ export function InteractiveCtas() {
       <button type="button" onClick={() => openAsk("hero")} className={primary}>
         Ask this document
       </button>
-      <button type="button" onClick={openJobFit} className={`${secondary} hover:bg-bg-subtle`}>
+      <button type="button" onClick={openJobFit} className={outlineButtonInteractive}>
         Check fit with your role
       </button>
     </>

@@ -1,7 +1,7 @@
 # Historias de Usuario — Épica E-05: Lanzamiento, analítica y privacidad
 
 - **PRD de referencia:** `docs/01-discovery/PRD.md` (E-05, §5, §6, §7) · UX: `user-flows.md` §Privacidad · Arquitectura: ADR-001, ADR-003, ADR-006, ADR-007
-- **Estado:** Ready for Engineering (decisiones A-0x confirmadas por el owner el 2026-12-19)
+- **Estado:** Implemented (2026-12-19, PRs #85–#92; repo público y producción en Vercel; decisiones A-0x confirmadas por el owner el 2026-12-19)
 
 ---
 

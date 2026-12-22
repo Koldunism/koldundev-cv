@@ -89,10 +89,10 @@ Validar, dentro del apetito de **un fin de semana (19–20 dic 2026)**, que una 
 - **Mantenibilidad:** una única fuente de datos del CV; web, "Ask my CV" y "Job Fit" leen de ella (0 duplicación de contenido).
 
 ## 7. Criterios de Lanzamiento (*Definition of Launch*)
-- [ ] Contenido revisado y aprobado por Juan Gabriel, con sus correcciones: título "Software & Product Engineer · AI-first", 7+ años, UTN no completada, inglés C1, máster en curso hasta 03/2027, sin AWS certificado, solapamientos explicados y sin teléfono.
-- [ ] Todas las épicas P0 con tests en verde (Vitest + Playwright) y auditadas por `/code-auditor` y `/sec-shield`.
-- [ ] Batería adversarial de "Ask my CV" (y de Job Fit si se lanza) al 100% en CI.
-- [ ] Lighthouse ≥ 95 en las 4 categorías en producción.
-- [ ] Tope de gasto mensual configurado en la consola de Anthropic (verificado por Juan Gabriel).
-- [ ] Despliegue verificado en producción con PostHog recibiendo los eventos de §5.
-- [ ] Repo `Koldunism/koldundev-cv` pasado a público tras el escaneo de secretos y la revisión de `source/` y del historial de git.
+- [x] Contenido revisado y aprobado por Juan Gabriel (hechos confirmados en `AGENTS.md` §4), con sus correcciones: título "Software & Product Engineer · AI-first", 7+ años, UTN no completada, inglés C1, máster en curso hasta 03/2027, sin AWS certificado, solapamientos explicados y sin teléfono.
+- [x] Todas las épicas P0 con tests en verde (Vitest + Playwright) y auditadas por `/code-auditor` y `/sec-shield` (el job de seguridad del CI corre audit, Semgrep CE, Trivy y AgentShield en cada PR).
+- [x] Batería adversarial de "Ask my CV" (y de Job Fit si se lanza) al 100% en CI (Ask 34/34 y Job Fit 12/12 tras el merge de E04).
+- [x] Lighthouse ≥ 95 en las 4 categorías (compuerta del CI sobre el build de producción).
+- [x] Tope de gasto mensual configurado en la consola de Anthropic (verificado por Juan Gabriel el 2026-12-22).
+- [ ] Despliegue verificado en producción con PostHog recibiendo los eventos de §5. Despliegue verificado; falta confirmar en PostHog los eventos de producción (incluidos los de Job Fit).
+- [x] Repo `Koldunism/koldundev-cv` pasado a público tras el escaneo de secretos y la revisión de `source/` y del historial de git.
