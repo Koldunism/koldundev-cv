@@ -74,7 +74,7 @@
    - Lighthouse: enteros entre 0 y 100.
    - `commitSha` con regex `^[0-9a-f]{40}$`.
    - `generatedAt` en ISO 8601.
-3. **Estados de UI:** Vacío: escenario 2 | Cargando: N/A | Error: escenario 3 | Éxito: escenario 1. Las métricas con más de 30 días de antigüedad se marcan con "⚠ Last updated {date}" (`status-warning`).
+3. **Estados de UI:** Vacío: escenario 2 | Cargando: N/A | Error: escenario 3 | Éxito: escenario 1. Las métricas con más de 30 días de antigüedad al visitar la página se marcan con "⚠ Last updated {date}" (`status-warning`).
 4. **Concurrencia e Idempotencia:** Dos pipelines concurrentes: Vercel publica el último deploy completado. `concurrency: production` en GitHub Actions cancela el run anterior en curso.
 5. **Datos y Borrado:** `build-metrics.json` es un artefacto efímero del pipeline (no versionado).
 6. **Telemetría PostHog:** `build_artifact_opened { artifact: "ci_run" }` al pulsar el enlace del run.

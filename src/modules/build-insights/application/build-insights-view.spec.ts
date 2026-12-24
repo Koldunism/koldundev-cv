@@ -16,7 +16,7 @@ const metrics: BuildMetrics = {
   generatedAt: "2026-12-21T18:57:53.735Z",
   commitSha: "a2a3c9d39bbf68f6c9ff74fdcc58a66a7f19feaf",
   commitCount: 51,
-  tests: { passed: 341, total: 341 },
+  tests: { passed: 340, total: 341 },
   coveragePct: 63.79,
   lighthouse: { performance: 99, accessibility: 100, bestPractices: 96, seo: 100 },
   secretsScan: { status: "pass", findings: 0 },
@@ -30,7 +30,7 @@ describe("toBuildInsightsView", () => {
       status: "ok",
       rows: [
         { label: "Commits", value: "51" },
-        { label: "Tests", value: "341 / 341 passed" },
+        { label: "Tests", value: "340 / 341 passed" },
         { label: "Coverage", value: "63.8%" },
         {
           label: "Lighthouse",
@@ -40,7 +40,7 @@ describe("toBuildInsightsView", () => {
       ],
       generated: "Generated 2026-12-21 18:57 UTC from commit a2a3c9d",
       ciRunUrl: "https://github.com/Koldunism/koldundev-cv/actions/runs/4242",
-      lastUpdated: null,
+      generatedAt: "2026-12-21T18:57:53.735Z",
     });
   });
 
@@ -58,16 +58,15 @@ describe("toBuildInsightsView", () => {
     });
   });
 
-  it("dates stale metrics and falls back to the Actions page without a run URL", () => {
+  it("falls back to the Actions page without a run URL", () => {
     const { ciRunUrl: _omit, ...withoutRun } = metrics;
     const view = toBuildInsightsView({
       history,
       timeline: [],
-      metrics: { status: "stale", metrics: withoutRun },
+      metrics: { status: "ok", metrics: withoutRun },
     });
     expect(view.metrics).toMatchObject({
-      status: "stale",
-      lastUpdated: "2026-12-21",
+      status: "ok",
       ciRunUrl: "https://github.com/Koldunism/koldundev-cv/actions",
     });
   });
