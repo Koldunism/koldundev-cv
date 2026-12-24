@@ -30,6 +30,5 @@ export const BuildMetricsSchema = z.strictObject({
 
 export type BuildMetrics = z.infer<typeof BuildMetricsSchema>;
 
-/** What the build knows about the last CI run: fresh, older than 30 days, or nothing usable. */
-export type BuildMetricsState =
-  { status: "ok" | "stale"; metrics: BuildMetrics } | { status: "absent" };
+/** What the build knows about the last CI run: its metrics, or nothing usable. */
+export type BuildMetricsState = { status: "ok"; metrics: BuildMetrics } | { status: "absent" };

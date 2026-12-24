@@ -5,6 +5,7 @@ import { PHASES } from "@/modules/build-insights/domain/build-phases";
 import { outlineButtonInteractive } from "../../_shared/button-styles";
 import { PrivacyLine } from "../../_shared/privacy-line";
 import { ArtifactLink } from "./artifact-link";
+import { StaleNotice } from "./stale-notice";
 
 const SUITE_URL = "https://github.com/Koldunism/ai-swe-suite";
 /** Skills in the public suite: its README, "skills/: 19 skills de Claude Code en 7 fases". */
@@ -79,11 +80,7 @@ function CiMetrics({ metrics }: { metrics: BuildInsightsView["metrics"] }) {
         <p className="font-mono text-ui text-text-muted">Metrics appear after the first CI run.</p>
       ) : (
         <>
-          {metrics.lastUpdated ? (
-            <p className="font-mono text-ui text-status-warning">
-              <span aria-hidden="true">⚠︎ </span>Last updated {metrics.lastUpdated}
-            </p>
-          ) : null}
+          <StaleNotice generatedAt={metrics.generatedAt} />
           <dl className="border-t border-border-default">
             {metrics.rows.map((row) => (
               <div

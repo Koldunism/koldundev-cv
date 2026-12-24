@@ -46,7 +46,7 @@ const ok: BuildInsightsView = {
     ],
     generated: "Generated 2026-12-21 18:57 UTC from commit a2a3c9d",
     ciRunUrl: "https://github.com/Koldunism/koldundev-cv/actions/runs/1",
-    lastUpdated: null,
+    generatedAt: "2026-12-21T18:57:53.735Z",
   },
 };
 
@@ -99,13 +99,10 @@ describe("BuildInsights", () => {
     expect(text).not.toContain("Last updated");
   });
 
-  it("warns that stale metrics are old", () => {
+  it("leaves the age of the metrics to the browser: a static page cannot know it", () => {
     if (ok.metrics.status === "absent") throw new Error("fixture must have metrics");
-    const stale: BuildInsightsView = {
-      ...ok,
-      metrics: { ...ok.metrics, status: "stale", lastUpdated: "2026-11-12" },
-    };
-    expect(render(stale).text).toContain("Last updated 2026-11-12");
+    const old = { ...ok, metrics: { ...ok.metrics, generatedAt: "2020-01-01T00:00:00.000Z" } };
+    expect(render(old).text).not.toContain("Last updated");
   });
 
   it("shows the empty state without any number when there are no metrics", () => {
