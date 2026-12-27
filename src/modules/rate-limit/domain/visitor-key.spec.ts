@@ -30,6 +30,37 @@ describe("visitorKey", () => {
     expect(visitorKey("ask", null, SECRET, now)).toBe(visitorKey("ask", "unknown", SECRET, now));
   });
 
+  describe("IPv6", () => {
+    const now = at("2026-12-21T10:00:00Z");
+    const key = (ip: string) => visitorKey("ask", ip, SECRET, now);
+
+    it("counts the addresses of one /64 network as one visitor", () => {
+      const first = key("2001:db8:1:2::1");
+      expect(key("2001:db8:1:2:ffff:ffff:ffff:ffff")).toBe(first);
+      expect(key("2001:0DB8:0001:0002:0000:0000:0000:0009")).toBe(first);
+      expect(key("2001:db8:1:2::1%eth0")).toBe(first);
+    });
+
+    it("keeps different /64 networks apart, also when '::' hides part of the network", () => {
+      expect(key("2001:db8:1:3::1")).not.toBe(key("2001:db8:1:2::1"));
+      expect(key("2001:db8::1")).toBe(key("2001:db8:0:0:5::"));
+      expect(key("2001:db8::1")).not.toBe(key("2001:db8:0:1::1"));
+      expect(key("::1:0:0:0:1")).not.toBe(key("::2:0:0:0:1"));
+    });
+
+    it("treats an IPv4-mapped address as that IPv4 address", () => {
+      expect(key("::ffff:203.0.113.7")).toBe(key("203.0.113.7"));
+      expect(key("::ffff:203.0.113.7")).not.toBe(key("::ffff:203.0.113.8"));
+    });
+  });
+
+  it("keeps every IPv4 address apart", () => {
+    const now = at("2026-12-21T10:00:00Z");
+    expect(visitorKey("ask", "203.0.113.7", SECRET, now)).not.toBe(
+      visitorKey("ask", "203.0.113.8", SECRET, now),
+    );
+  });
+
   it("separates features and secrets", () => {
     const now = at("2026-12-21T10:00:00Z");
     expect(visitorKey("job_fit", "203.0.113.7", SECRET, now)).toMatch(/^job_fit:/);

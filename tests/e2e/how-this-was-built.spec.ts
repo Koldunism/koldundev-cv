@@ -91,6 +91,22 @@ test.describe("How this was built (E02)", () => {
     ).toBeInViewport();
   });
 
+  // The page is static: only the visitor's clock can tell that nothing was deployed for a while.
+  // The date comes from build-with-metrics.mjs.
+  for (const { when, now, notices } of [
+    { when: "30 days after the last CI run", now: "2027-01-20T18:57:53.735Z", notices: 0 },
+    { when: "31 days after the last CI run", now: "2027-01-21T18:57:53.735Z", notices: 1 },
+  ])
+    test(`${notices ? "warns" : "does not warn"} that metrics are old ${when}`, async ({
+      page,
+    }) => {
+      await page.clock.setFixedTime(new Date(now));
+      await page.goto("/how-this-was-built");
+      await expect(page.getByText("340 / 341 passed")).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      await expect(page.getByText("Last updated 2026-12-21")).toHaveCount(notices);
+    });
+
   test("the back link returns to the document", async ({ page }) => {
     await page.goto("/how-this-was-built");
     await page.getByRole("link", { name: "← Back to the document" }).last().click();

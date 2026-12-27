@@ -9,7 +9,7 @@ Los endpoints de IA son públicos (ADR-003). El supuesto fatal #2 (gasto descont
 ## 2. Decisión
 Tres capas, de la más cercana a la más externa:
 1. **Límite por visitante (aplicación):**
-   - Clave = `HMAC-SHA256(ip, RATE_LIMIT_SECRET ‖ fecha UTC)`. La sal rota a diario y la IP nunca se guarda en claro.
+   - Clave = `HMAC-SHA256(ip, RATE_LIMIT_SECRET ‖ fecha UTC)`. La sal rota a diario y la IP nunca se guarda en claro. En IPv6 se usa la red /64 y no la dirección: una sola conexión dispone de una /64 entera.
    - Ventana fija sobre `rate_limit_buckets` con `INSERT … ON CONFLICT (key) DO UPDATE SET count = count + 1 RETURNING count` (atómico).
    - Límites: `ask` 10 cada 10 min; `job_fit` 3 por hora.
    - Al superarlos: `429` con `retryAfterSec`, que la UI convierte en la cuenta atrás de `user-flows` §F2/§F3.

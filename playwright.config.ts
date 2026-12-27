@@ -21,7 +21,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "pnpm build && pnpm start",
+    command: "node tests/e2e/build-with-metrics.mjs && pnpm start",
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     // Enables the test-only /e2e-boom route (404 in any other environment).

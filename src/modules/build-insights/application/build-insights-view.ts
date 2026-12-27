@@ -6,12 +6,12 @@ export type MetricRow = { label: string; value: string; tone?: "success" | "dang
 
 export type MetricsView =
   | {
-      status: "ok" | "stale";
+      status: "ok";
       rows: MetricRow[];
       generated: string;
       ciRunUrl: string;
-      /** Date of the last metrics, shown only when they are stale. */
-      lastUpdated: string | null;
+      /** ISO 8601. The browser decides whether the metrics are old (`isStale`). */
+      generatedAt: string;
     }
   | { status: "absent" };
 
@@ -50,11 +50,11 @@ function metricsView(state: BuildMetricsState): MetricsView {
   const { metrics } = state;
   const iso = metrics.generatedAt;
   return {
-    status: state.status,
+    status: "ok",
     rows: rowsOf(metrics),
     generated: `Generated ${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC from commit ${metrics.commitSha.slice(0, 7)}`,
     ciRunUrl: metrics.ciRunUrl ?? `${REPO_URL}/actions`,
-    lastUpdated: state.status === "stale" ? iso.slice(0, 10) : null,
+    generatedAt: iso,
   };
 }
 
